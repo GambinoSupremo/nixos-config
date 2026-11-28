@@ -100,7 +100,7 @@ in
     matugen # colors from the wallpaper
     firefox
     ladybird # independent browser engine (pre-alpha)
-    protonmail-desktop
+    tutanota-desktop
     pinta # simple image editor
     libreoffice
     xournalpp # sign / write on PDFs
