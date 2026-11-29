@@ -255,7 +255,7 @@ unit = "imperial"
 # Accent touches: logo, current workspace and clock take the theme's main colour.
 [widget.clock]
 color = "primary"
-format = "{:%A %H:%M}"
+format = "{:%A %I:%M %p}"
 
 [widget.control-center]
 color = "primary"
