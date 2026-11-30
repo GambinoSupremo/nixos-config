@@ -119,7 +119,7 @@ in
     # No kvantum here: it black-screened Plasma (docs/decisions.md).
 
     # --- Apps ---
-    obsidian
+    (obsidian.override { electron = electron_43; }) # its own build ships Electron 43; 45 throws a main-process error
     pcloud
     signal-desktop
     vesktop # Discord
