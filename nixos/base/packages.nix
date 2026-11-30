@@ -120,6 +120,7 @@ in
 
     # --- Apps ---
     (obsidian.override { electron = electron_43; }) # its own build ships Electron 43; 45 throws a main-process error
+    lunatask # tasks/habits; keep on XWayland (native Wayland starts with a hidden window)
     pcloud
     signal-desktop
     vesktop # Discord
