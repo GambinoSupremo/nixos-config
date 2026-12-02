@@ -77,9 +77,9 @@ in
   # --- Power profiles ---
   services.power-profiles-daemon.enable = true;
 
-  # --- Nautilus extras ---
-  services.gvfs.enable = true; # browse network shares
-  services.gnome.sushi.enable = true; # Space previews a file
+  # --- File manager extras ---
+  services.gvfs.enable = true; # Trash and network shares (Luciole + Nautilus)
+  services.gnome.sushi.enable = true; # Space previews a file in Nautilus
 
   # --- Printing ---
   # Brother HL-L2340D on the network, no Brother driver needed.

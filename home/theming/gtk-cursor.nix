@@ -1,4 +1,4 @@
-# GTK theme and icons, Nautilus sidebar pins, mouse cursor, Qt app style.
+# GTK theme and icons, file manager sidebar pins, mouse cursor, Qt app style.
 { config, pkgs, ... }:
 
 {
@@ -13,7 +13,7 @@
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme;
     };
-    # Nautilus sidebar pins. Add them here; Ctrl+D in Nautilus won't stick.
+    # Sidebar pins for Luciole and Nautilus. Add them here; pinning in the app won't stick.
     gtk3.bookmarks = [
       "smb://gavin@10.0.0.117/plexmedia NAS"
       "smb://gavin@10.0.0.117/Personal Personal NAS"

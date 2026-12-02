@@ -18,7 +18,7 @@
     ./desktop/bluetooth.nix # quieter Bluetooth
 
     # theming/ - colors, icons, cursor
-    ./theming/gtk-cursor.nix # GTK theme, icons, cursor, Nautilus sidebar
+    ./theming/gtk-cursor.nix # GTK theme, icons, cursor, file manager sidebar
     ./theming/theme.nix # `theme` command: palette + matching wallpapers
     ./theming/papirus.nix # folder icons follow the accent color
     ./theming/font.nix # `font` command: one coding font everywhere
@@ -29,6 +29,7 @@
     ./apps/webapps.nix # sites in their own window
     ./apps/programs.nix # what opens what, OBS, screenshots
     ./apps/spotify.nix # Spotify with Noctalia's colors
+    ./apps/luciole.nix # Luciole file manager
 
     # terminal/ - shell, git, editor
     ./terminal/shell.nix # fish, aliases, apply/update commands (nixos-sync.sh)

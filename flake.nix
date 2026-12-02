@@ -38,6 +38,10 @@
     # Go back to pkgs.deadlock-mod-manager once nixpkgs catches up.
     deadlock-mod-manager.url = "github:deadlock-mod-manager/deadlock-mod-manager/v2.1.1";
 
+    # Noctalia's file manager, not in nixpkgs. The cachix branch is always
+    # prebuilt; no nixpkgs.follows so the cache matches (desktop.nix).
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+
     # Personal settings kept out of this public repo.
     private.url = "git+ssh://git@github.com/GambinoSupremo/nixos-private";
 

@@ -41,6 +41,7 @@ in
         "ghostty"
         "hyprland"
         "kcolorscheme"
+        "luciole"
         "niri"
         "qt"
         "starship"

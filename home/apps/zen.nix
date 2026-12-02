@@ -62,6 +62,8 @@
         # Load the unsigned page-colors add-on below.
         "xpinstall.signatures.required" = false;
         "extensions.autoDisableScopes" = 0;
+        # Open/save dialogs go through the portal, so they use Luciole.
+        "widget.use-xdg-desktop-portal.file-picker" = 1;
 
         # Leave DNS to Mullvad; Zen's own DNS hangs Keeper's login on the VPN.
         "network.trr.mode" = 5;

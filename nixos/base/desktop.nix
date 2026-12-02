@@ -4,11 +4,13 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
 let
   cfg = config.gav.sessions;
+  luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   options.gav.sessions = {
@@ -84,10 +86,27 @@ in
     services.displayManager.defaultSession = "hyprland";
 
     # --- File dialogs and screen sharing (portals) ---
+    # Open/save dialogs use Luciole, falling back to GTK.
     xdg.portal = {
       enable = true;
-      extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-      config.common.default = [ "gtk" ];
+      extraPortals = [
+        pkgs.xdg-desktop-portal-gtk
+        luciole
+      ];
+      config.common = {
+        default = [ "gtk" ];
+        "org.freedesktop.impl.portal.FileChooser" = [
+          "luciole"
+          "gtk"
+        ];
+      };
+    };
+    # Luciole comes prebuilt from Noctalia's cache.
+    nix.settings = {
+      substituters = [ "https://noctalia.cachix.org" ];
+      trusted-public-keys = [
+        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      ];
     };
 
     services.upower.enable = true; # Noctalia's battery widget

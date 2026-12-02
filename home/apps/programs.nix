@@ -8,7 +8,7 @@
 
 {
   # --- Default apps ---
-  # Text and code open in Zed, folders in Nautilus, images in nomacs,
+  # Text and code open in Zed, folders in Luciole (Nautilus as backup), images in nomacs,
   # email links in Tuta.
   xdg.mimeApps = {
     enable = true;
@@ -41,7 +41,10 @@
         "application/x-zerosize"
       ] (_: lib.mkForce [ "dev.zed.Zed.desktop" ])
       // {
-        "inode/directory" = [ "org.gnome.Nautilus.desktop" ];
+        "inode/directory" = [
+          "dev.noctalia.luciole.desktop"
+          "org.gnome.Nautilus.desktop"
+        ];
         "x-scheme-handler/mailto" = [ "tutanota-desktop.desktop" ];
       }
       // lib.genAttrs [

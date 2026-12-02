@@ -18,6 +18,13 @@ let
     ];
   };
 
+  # Backup file manager. Its "Show in folder" handler is dropped so Luciole gets those.
+  nautilusBackup = pkgs.symlinkJoin {
+    name = "nautilus-backup";
+    paths = [ pkgs.nautilus ];
+    postBuild = "rm $out/share/dbus-1/services/org.freedesktop.FileManager1.service";
+  };
+
   # Keeper Commander isn't in nixpkgs; package its official Linux bundle.
   keeperCommander = pkgs.stdenv.mkDerivation rec {
     pname = "keeper-commander";
@@ -126,7 +133,7 @@ in
     vesktop # Discord
     mpv
     nomacs # image viewer
-    nautilus
+    nautilusBackup
     gnome-disk-utility
     pavucontrol
     qbittorrent
