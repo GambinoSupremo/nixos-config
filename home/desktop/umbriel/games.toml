@@ -1,0 +1,83 @@
+# Steam and games on the Alienware "2", as in hypr/rule.lua. Sunshine's stream.toml (included after this) overrides it while streaming.
+[general]
+xwayland_primary_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+
+[[window_rule]]
+match.app_id = "^steam$"
+default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+default_workspace = 2
+default_focused = false
+
+# Secondary Steam windows float; the main one tiles.
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^(?!Steam$)"
+default_floating = true
+
+# Proton's Wayland mode names the window after the exe (deadlock.exe).
+[[window_rule]]
+match.app_id = '^(steam_app_.*|.*\.exe)$'
+default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+default_workspace = 2
+default_focused = false
+default_floating = false
+default_fullscreen = true
+default_scrolling_extent = 1.0
+confine_pointer = true
+
+# Pre-launch "Launcher" windows (updaters, anti-cheat prompts) float at their own size.
+[[window_rule]]
+match.app_id = '^(steam_app_.*|.*\.exe)$'
+match.title = "^(Launcher|broken)$"
+default_floating = true
+default_fullscreen = false
+confine_pointer = false
+
+# WoW: not forced fullscreen and the cursor isn't trapped.
+[[window_rule]]
+match.app_id = '^[Ww][Oo][Ww]([Cc][Ll][Aa][Ss][Ss][Ii][Cc])?\.exe$'
+default_fullscreen = false
+confine_pointer = false
+
+[[window_rule]]
+match.title = "^World of Warcraft$"
+default_fullscreen = false
+confine_pointer = false
+
+# Card games (The Bazaar, MTG Arena): windowed and full width.
+[[window_rule]]
+match.app_id = "^steam_app_(1617400|2141910)$"
+default_fullscreen = false
+default_scrolling_extent = 1.0
+
+# THE FINALS: tearing for lower latency; its untitled splash floats.
+[[window_rule]]
+match.app_id = "^steam_app_2073850$"
+tearing = true
+
+[[window_rule]]
+match.app_id = "^steam_app_2073850$"
+match.title = "^$"
+default_floating = true
+default_fullscreen = false
+
+# Battle.net (Lutris/umu: steam_app_default) isn't a game. Its main window hides in a
+# scratchpad (Mod+Alt+B); the login window floats on ws 2 since it can ask for a password.
+[[window_rule]]
+match.app_id = "^steam_app_default$"
+match.title = '^Battle\.net'
+default_floating = true
+default_fullscreen = false
+default_focused = false
+confine_pointer = false
+
+[[window_rule]]
+match.app_id = "^steam_app_default$"
+match.title = '^Battle\.net$'
+default_scratchpad = "battlenet"
+
+[[window_rule]]
+match.app_id = "^steam_app_default$"
+match.title = '^Battle\.net Login$'
+default_floating_size_px = { width = 600, height = 700 }
+default_position = { anchor = "center", x = 0, y = 0 }

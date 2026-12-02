@@ -1,5 +1,5 @@
-# The desktop: login screen, Hyprland (plus Mango and Niri, switched off),
-# file dialogs, keyring and fonts.
+# The desktop: login screen, Hyprland (plus Umbriel, and Mango and Niri switched
+# off), file dialogs, keyring and fonts.
 {
   config,
   lib,
@@ -13,7 +13,10 @@ let
   luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
+  imports = [ inputs.umbriel.nixosModules.default ];
+
   options.gav.sessions = {
+    umbriel = lib.mkEnableOption "the Umbriel session";
     mango = lib.mkEnableOption "the Mango session";
     niri = lib.mkEnableOption "the niri session";
   };
@@ -22,9 +25,14 @@ in
     # --- Which desktops are on ---
     # Set one to true in hosts/<host>/configuration.nix to get it back on the login screen.
     gav.sessions = {
+      umbriel = lib.mkDefault false;
       mango = lib.mkDefault false;
       niri = lib.mkDefault false;
     };
+
+    # --- Umbriel ---
+    # Config in home/desktop/umbriel.nix; prebuilt cache is under nix.settings below.
+    programs.umbriel.enable = cfg.umbriel;
 
     # --- Mango and Niri ---
     programs.mango.enable = cfg.mango;
@@ -100,13 +108,25 @@ in
           "gtk"
         ];
       };
+      # Upstream sets umbriel;gtk; add Luciole dialogs and the keyring here too.
+      config.umbriel = lib.mkIf cfg.umbriel {
+        "org.freedesktop.impl.portal.FileChooser" = [
+          "luciole"
+          "gtk"
+        ];
+        "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+      };
     };
-    # Luciole comes prebuilt from Noctalia's cache.
+    # Luciole comes prebuilt from Noctalia's cache, Umbriel from its own.
     nix.settings = {
-      substituters = [ "https://noctalia.cachix.org" ];
+      substituters = [
+        "https://noctalia.cachix.org"
+      ]
+      ++ lib.optional cfg.umbriel "https://umbriel.cachix.org";
       trusted-public-keys = [
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-      ];
+      ]
+      ++ lib.optional cfg.umbriel "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=";
     };
 
     services.upower.enable = true; # Noctalia's battery widget

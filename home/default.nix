@@ -16,6 +16,7 @@
     ./desktop/philips-input.nix # flip the Philips between this PC and the work Mac
     ./desktop/home-alerts.nix # homelab alerts as desktop notifications
     ./desktop/bluetooth.nix # quieter Bluetooth
+    ./desktop/umbriel.nix # Umbriel session, kept close to Hyprland
 
     # theming/ - colors, icons, cursor
     ./theming/gtk-cursor.nix # GTK theme, icons, cursor, file manager sidebar

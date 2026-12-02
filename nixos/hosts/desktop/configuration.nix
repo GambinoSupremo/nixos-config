@@ -29,6 +29,7 @@
     };
 
     sessions = {
+      umbriel = true;
       mango = false;
       niri = false;
     };

@@ -42,6 +42,10 @@
     # prebuilt; no nixpkgs.follows so the cache matches (desktop.nix).
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
+    # Noctalia's compositor, a spare session next to Hyprland. Same cachix
+    # branch setup as luciole (desktop.nix).
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+
     # Personal settings kept out of this public repo.
     private.url = "git+ssh://git@github.com/GambinoSupremo/nixos-private";
 
