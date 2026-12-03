@@ -1,7 +1,7 @@
-# Umbriel, kept close to hypr/ in the dotfiles. Includes: Noctalia palette, games.toml, Sunshine's stream.toml.
+# Umbriel, kept close to hypr/ in the dotfiles. Includes: Noctalia palette, games.toml, private.toml (nixos-private), Sunshine's stream.toml.
 # @NAME@ placeholders are helper scripts filled in by umbriel.nix.
 [include.optional]
-files = ["noctalia.toml", "games.toml", "stream.toml"]
+files = ["noctalia.toml", "games.toml", "private.toml", "stream.toml"]
 
 [environment]
 TERMINAL = "ghostty"
