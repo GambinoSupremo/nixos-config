@@ -62,3 +62,8 @@ zen-workspace,
 zen-folder {
   --zen-primary-color: var(--nl-accent) !important;
 }
+
+/* Settings window: Linux GTK CSS clears its root, so pin it solid. */
+#zen-settings-window {
+  background-color: var(--zen-settings-background) !important;
+}

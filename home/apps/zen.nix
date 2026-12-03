@@ -135,6 +135,13 @@
     pkgs.callPackage ./page-colors
       { };
 
+  # Pywalfox from Nix, not Sync: Sync skips add-ons it didn't install, so other computers never get it.
+  home.file.".config/zen/default/extensions/pywalfox@frewacom.org.xpi".source =
+    let
+      pywalfox = (inputs.firefox-addons.overlays.default pkgs pkgs).firefox-addons.pywalfox;
+    in
+    "${pywalfox}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/pywalfox@frewacom.org.xpi";
+
   # Pywalfox gets the colors from Noctalia's own host, which pushes every
   # theme change to all open browsers (Zen + web apps).
   home.file.".mozilla/native-messaging-hosts/pywalfox.json".text = builtins.toJSON {
