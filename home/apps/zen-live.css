@@ -33,6 +33,10 @@
   --toolbox-bgcolor-inactive: transparent !important;
   --lwt-sidebar-background-color: transparent !important;
   --zen-main-browser-background: var(--nl-glass) !important;
+  /* Firefox 161 renamed --toolbox-textcolor(-inactive); unfocused windows fell back to GTK's dark text. */
+  --toolbox-text-color: var(--nl-text) !important;
+  --toolbox-text-color-inactive: var(--nl-text) !important;
+  --toolbox-background-color-inactive: var(--toolbox-background-color) !important;
 }
 #zen-browser-background {
   --zen-main-browser-background: var(--nl-glass) !important;
