@@ -24,3 +24,30 @@
   --secondary: var(--nl-accent2) !important;
   --tertiary:  var(--nl-accent2) !important;
 }
+
+/* Glass: one 80% tint layer behind the whole window (Hyprland blurs through); frame clear above it, pages stay solid. */
+:root {
+  --nl-glass: color-mix(in srgb, var(--nl-bg) 80%, transparent);
+  --toolbar-bgcolor: transparent !important;
+  --zen-themed-toolbar-bg: transparent !important;
+  --toolbox-bgcolor-inactive: transparent !important;
+  --lwt-sidebar-background-color: transparent !important;
+  --zen-main-browser-background: var(--nl-glass) !important;
+}
+#zen-browser-background {
+  --zen-main-browser-background: var(--nl-glass) !important;
+  --zen-main-browser-background-old: var(--nl-glass) !important;
+}
+#navigator-toolbox,
+#zen-tabbox-wrapper,
+.sidebar-panel,
+#zen-sidebar-splitter,
+#zen-appcontent-navbar-container,
+#TabsToolbar,
+hbox#titlebar {
+  background-color: transparent !important;
+}
+/* Compact mode: the sidebar floats over the page, so it carries its own tint. */
+:root[zen-compact-mode="true"] #navigator-toolbox {
+  background-color: var(--nl-glass) !important;
+}

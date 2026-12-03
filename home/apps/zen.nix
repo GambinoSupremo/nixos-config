@@ -59,6 +59,8 @@
         # Needed for the theme colors.
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
         "zen.theme.disable-lightweight" = false;
+        # See-through outer frame (pages stay solid); tint set in zen-live.css.
+        "zen.widget.linux.transparency" = true;
         # Load the unsigned page-colors add-on below.
         "xpinstall.signatures.required" = false;
         "extensions.autoDisableScopes" = 0;
