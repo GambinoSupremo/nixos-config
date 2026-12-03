@@ -126,7 +126,7 @@ in
     # No kvantum here: it black-screened Plasma (docs/decisions.md).
 
     # --- Apps ---
-    (obsidian.override { electron = electron_43; }) # its own build ships Electron 43; 45 throws a main-process error
+    obsidian # nixpkgs pins it to Electron 43 now (45 threw a main-process error)
     lunatask # tasks/habits; keep on XWayland (native Wayland starts with a hidden window)
     pcloud
     signal-desktop
