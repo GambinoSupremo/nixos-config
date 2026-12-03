@@ -138,7 +138,6 @@ in
     pavucontrol
     qbittorrent
     matugen # colors from the wallpaper
-    firefox
     ladybird # independent browser engine (pre-alpha)
     tutanota-desktop
     pinta # simple image editor
