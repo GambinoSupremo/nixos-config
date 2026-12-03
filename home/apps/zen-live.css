@@ -38,6 +38,11 @@
   --zen-main-browser-background: var(--nl-glass) !important;
   --zen-main-browser-background-old: var(--nl-glass) !important;
 }
+/* Zen's JS paints the sidebar/top-bar layer solid (inline var); clear it so the tint above shows. */
+#zen-toolbar-background {
+  --zen-main-browser-background-toolbar: transparent !important;
+  --zen-main-browser-background-toolbar-old: transparent !important;
+}
 #navigator-toolbox,
 #zen-tabbox-wrapper,
 .sidebar-panel,
