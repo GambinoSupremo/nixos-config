@@ -214,7 +214,7 @@ source = "wallpaper"
     output_path = "~/.cache/noctalia/papirus-accent"
     post_hook = "papirus-accent"
 
-    # Community steam one targets the pre-Millennium-3 folder; this reloads Steam's UI too.
+    # Community steam one only writes the old folder; this writes both (Steam picks it up live).
     [theme.templates.user.steam]
     input_path = "~/.config/noctalia/templates/steam.css"
     output_path = "~/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css"

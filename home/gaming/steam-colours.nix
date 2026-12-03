@@ -1,26 +1,18 @@
 # Steam (Millennium's Material-Theme, "Matugen" colour) follows the Noctalia theme.
-# Noctalia writes the colours; the hook reloads Steam's UI when they change.
+# The theme re-reads its colour file every 1.5s, so Steam never needs a restart.
 { pkgs, ... }:
 
 let
   steam-recolour = pkgs.writeShellApplication {
     name = "steam-recolour";
-    runtimeInputs = [
-      pkgs.procps
-      pkgs.coreutils
-    ];
+    runtimeInputs = [ pkgs.coreutils ];
     text = ''
-      css="$HOME/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css"
-      state="''${XDG_STATE_HOME:-$HOME/.local/state}/steam-recolour"
-      [ -f "$css" ] || exit 0
-      sum=$(sha256sum "$css" | cut -d' ' -f1)
-      [ "$(cat "$state" 2>/dev/null)" = "$sum" ] && exit 0
-      # Never during a game; the next theme change after it catches up.
-      pgrep -f 'SteamLaunch AppId=' >/dev/null && exit 0
-      # Steam respawns its UI helper and Millennium re-themes it.
-      pkill -x steamwebhelper || true
-      mkdir -p "$(dirname "$state")"
-      echo "$sum" >"$state"
+      src="$HOME/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css"
+      dst="$HOME/.local/share/Steam/steamui/skins/Material-Theme/css/main/colors/matugen.css"
+      [ -f "$src" ] || exit 0
+      # The theme reads this old-path copy first, so a stale one wins; keep it in step.
+      mkdir -p "$(dirname "$dst")"
+      cp "$src" "$dst"
     '';
   };
 in
