@@ -151,7 +151,6 @@ in
     # --- Creative / Game dev ---
     godot
     pixelorama
-    libresprite
 
     # --- Gaming ---
     protonplus
