@@ -121,7 +121,9 @@ center_underfull_strip = false
 mode = "3440x1440@174"
 position = [0, 0]
 scale = 1.0
-workspaces = 6
+# Like Hyprland: 1-3 always there, more appear when used.
+workspaces = "dynamic"
+min_workspaces = 3
 cyclic_workspaces = true
 workspace_axis = "vertical"
 vrr = "disabled"
@@ -131,7 +133,9 @@ hdr = "off"
 mode = "3840x2160@60"
 position = [3440, 0]
 scale = 1.5
-workspaces = 6
+# Like Hyprland: 1-3 always there, more appear when used.
+workspaces = "dynamic"
+min_workspaces = 3
 cyclic_workspaces = true
 workspace_axis = "vertical"
 vrr = "disabled"
