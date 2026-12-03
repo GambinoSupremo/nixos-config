@@ -133,9 +133,8 @@ hdr = "off"
 mode = "3840x2160@60"
 position = [3440, 0]
 scale = 1.5
-# Like Hyprland: 1-3 always there, more appear when used.
-workspaces = "dynamic"
-min_workspaces = 3
+# Fixed 1-3: dynamic drops an empty 1 and renumbers, so comms (2) showed as 1.
+workspaces = 3
 cyclic_workspaces = true
 workspace_axis = "vertical"
 vrr = "disabled"
