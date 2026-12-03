@@ -8,7 +8,6 @@
     ../../features/amd.nix
     ../../base
     ../../features/gaming.nix
-    ../../features/local-ai.nix
     ../../features/sunshine.nix
     ../../features/tuning.nix
     ../../features/espanso.nix
@@ -38,7 +37,6 @@
       amd.enable = true;
       gaming.enable = true;
       streaming.enable = true; # Sunshine + Steam Remote Play
-      localAi.enable = true; # Ollama
       tuning.enable = true; # zram, process priorities, low-priority builds
       espanso.enable = true; # :emoji: text expansion
     };

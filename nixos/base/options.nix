@@ -33,7 +33,6 @@ in
       amd.enable = lib.mkEnableOption "AMD GPU drivers, LACT undervolting, and Wayland/Proton env";
       gaming.enable = lib.mkEnableOption "Steam, gamescope, GameMode, scx_bpfland, and game tools";
       streaming.enable = lib.mkEnableOption "Sunshine and Steam Remote Play virtual-display streaming";
-      localAi.enable = lib.mkEnableOption "Ollama local AI models (Vulkan)";
       tuning.enable = lib.mkEnableOption "zram, ananicy-cpp, and low-priority Nix builds";
       espanso.enable = lib.mkEnableOption "Espanso Wayland text expansion";
     };
