@@ -52,6 +52,34 @@
     fileSystems = [ "/" ];
   };
 
+  # --- NAS shares ---
+  # Connect on first open, drop after 10 idle minutes, never hold up boot.
+  # Login file comes from home/sync/nas-mount.nix.
+  fileSystems =
+    let
+      share = name: {
+        device = "//10.0.0.117/${name}";
+        fsType = "cifs";
+        options = [
+          "credentials=/home/gav/.config/nas/credentials"
+          "uid=gav"
+          "gid=users"
+          "file_mode=0644"
+          "dir_mode=0755"
+          "noauto"
+          "nofail"
+          "_netdev"
+          "x-systemd.automount"
+          "x-systemd.idle-timeout=10min"
+          "x-systemd.mount-timeout=15s"
+        ];
+      };
+    in
+    {
+      "/mnt/nas/plexmedia" = share "PlexMedia";
+      "/mnt/nas/personal" = share "Personal";
+    };
+
   # --- Kernel ---
   # Newest plain kernel. Not zen: 7.3.4 crashed at boot.
   boot.kernelPackages = pkgs.linuxPackages_latest;

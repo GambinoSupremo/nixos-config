@@ -8,6 +8,10 @@
   programs.luciole = {
     enable = true;
     # Base settings; changes made in its Settings page win over these.
-    settings.browser.terminal_command = "ghostty";
+    settings.browser = {
+      terminal_command = "ghostty";
+      # The NAS has no Trash, so this is the only right-click delete there.
+      show_permanent_deletion = true;
+    };
   };
 }
