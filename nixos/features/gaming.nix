@@ -53,8 +53,9 @@ lib.mkIf config.gav.features.gaming.enable {
   # --- Steam ---
   programs.steam = {
     enable = true;
-    # Stops Steam's windows coming up huge after a Sunshine stream.
-    package = pkgs.steam.override { extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1"; };
+    # Millennium theming, from nixpkgs (prebuilt; no flake input to break `update`).
+    # Env stops Steam's windows coming up huge after a Sunshine stream.
+    package = pkgs.steamWithMillennium.override { extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1"; };
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     extraCompatPackages = with pkgs; [ proton-ge-bin ];

@@ -53,7 +53,7 @@ KDE Plasma is not installed.
 
 keeper-password-manager, lunatask, moondeckbuddy, opencode-bin, fluxer.
 Since then cider came and went (`cider-2`, removed 2026-11-16; Millennium was added via its own flake
-input, then dropped 2026-10-24). Flatpak was switched off 2026-11-16 (nothing used it). The full
+input, dropped 2026-10-24, back 2026-12-02 as nixpkgs `steamWithMillennium`). Flatpak was switched off 2026-11-16 (nothing used it). The full
 CachyOS→nixpkgs name-mapping tables from the migration live in git history
 (README.md before 2026-07-14); the surviving decisions are inline comments
 in nixos/base/packages.nix.
