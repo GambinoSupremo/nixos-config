@@ -73,6 +73,11 @@ in
           output_path = "~/.cache/noctalia/papirus-accent";
           post_hook = "papirus-accent";
         };
+        steam = {
+          input_path = "~/.config/noctalia/templates/steam.css";
+          output_path = "~/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css";
+          post_hook = "steam-recolour";
+        };
         tmux = {
           input_path = "~/.config/noctalia/templates/tmux.conf";
           output_path = "~/.config/tmux/themes/noctalia.conf";

@@ -42,6 +42,7 @@
     ./gaming/battlenet.nix # Battle.net background sign-in, WoW launcher
     ./gaming/deadlock-fov.nix # keeps Deadlock's wide camera after updates
     ./gaming/vesktop-mic.nix # mutes Discord's mic during in-game push-to-talk
+    ./gaming/steam-colours.nix # Steam's Millennium theme follows the Noctalia colours
 
     # sync/ - backups and logs into the Obsidian vault
     ./sync/backup.nix # nightly NAS -> pCloud backup

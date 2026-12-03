@@ -214,6 +214,12 @@ source = "wallpaper"
     output_path = "~/.cache/noctalia/papirus-accent"
     post_hook = "papirus-accent"
 
+    # Community steam one targets the pre-Millennium-3 folder; this reloads Steam's UI too.
+    [theme.templates.user.steam]
+    input_path = "~/.config/noctalia/templates/steam.css"
+    output_path = "~/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css"
+    post_hook = "steam-recolour"
+
     # Community tmux one edits tmux.conf, which home-manager owns; this just reloads.
     [theme.templates.user.tmux]
     input_path = "~/.config/noctalia/templates/tmux.conf"
