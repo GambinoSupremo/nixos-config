@@ -25,9 +25,9 @@
   --tertiary:  var(--nl-accent2) !important;
 }
 
-/* Glass: one 80% tint layer behind the whole window (Hyprland blurs through); frame clear above it, pages stay solid. */
+/* Glass: one 60% tint layer behind the whole window (compositor blurs through); frame clear above it, pages stay solid. */
 :root {
-  --nl-glass: color-mix(in srgb, var(--nl-bg) 80%, transparent);
+  --nl-glass: color-mix(in srgb, var(--nl-bg) 60%, transparent);
   --toolbar-bgcolor: transparent !important;
   --zen-themed-toolbar-bg: transparent !important;
   --toolbox-bgcolor-inactive: transparent !important;
