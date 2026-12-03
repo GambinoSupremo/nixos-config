@@ -51,3 +51,9 @@ hbox#titlebar {
 :root[zen-compact-mode="true"] #navigator-toolbox {
   background-color: var(--nl-glass) !important;
 }
+
+/* Zen sets its own accent inline on each space; folder icons read it and go dark. Pin it to the theme accent. */
+zen-workspace,
+zen-folder {
+  --zen-primary-color: var(--nl-accent) !important;
+}
