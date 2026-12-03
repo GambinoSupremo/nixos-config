@@ -20,13 +20,16 @@ let
     # Leave DNS to Mullvad, like Zen.
     dnsSettings.mode = "system";
 
-    # Privacy: GPC on; tracker + ad lists stand in for Zen's strict blocking.
+    # Privacy: GPC on; these lists match uBlock Origin's defaults in Zen (ads, trackers, cookie banners, annoyances).
     globalPrivacyControl = true;
     contentBlockers = {
       enabled = true;
       builtInLists = {
         easyList = true;
         easyPrivacy = true;
+        easyListCookie = true;
+        fanboyAnnoyances = true;
+        fanboySocial = true;
       };
     };
     backgroundNetworking = {
@@ -40,9 +43,12 @@ let
       interfaceTheme = "system";
       websiteColorScheme = "system";
     };
+    # Collapsed sidebar that opens on hover, like Zen's.
     tabs = {
       verticalTabsEnabled = true;
       verticalTabsPosition = "left";
+      verticalTabsExpanded = false;
+      verticalTabsExpandOnHover = true;
     };
   };
 in
