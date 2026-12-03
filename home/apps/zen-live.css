@@ -5,7 +5,7 @@
   --nl-bg-lt:   var(--sidebar-background-color, #121212);              /* BackgroundLight */
   --nl-bg-ex:   var(--toolbarbutton-background-color-active, #262626); /* BackgroundExtra */
   --nl-text:    var(--toolbar-field-text-color, #e2e2e2);              /* Text */
-  --nl-accent:  var(--tab-loading-fill, #a5c8ff);                      /* AccentPrimary */
+  --nl-accent:  var(--tab-icon-fill-loading, #a5c8ff);                 /* AccentPrimary (Firefox renamed it from --tab-loading-fill) */
   --nl-accent2: var(--toolbarbutton-icon-fill-attention, #b7c7e4);     /* AccentSecondary */
 }
 
