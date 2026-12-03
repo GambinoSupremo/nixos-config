@@ -67,3 +67,11 @@ zen-folder {
 #zen-settings-window {
   background-color: var(--zen-settings-background) !important;
 }
+
+/* Menus/panels (the "..." menu etc.): solid theme colour, alpha forced off so the glass never shows through. */
+menupopup:not(#autoscroller, #ctrlTab-panel, [id^="UITour"]),
+panel:not(#autoscroller, #ctrlTab-panel, [id^="UITour"]) {
+  --panel-background-color: rgb(from var(--nl-bg-lt) r g b / 1) !important;
+  --arrowpanel-background: rgb(from var(--nl-bg-lt) r g b / 1) !important;
+  --panel-text-color: var(--nl-text) !important;
+}
