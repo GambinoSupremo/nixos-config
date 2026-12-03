@@ -176,11 +176,11 @@
     },
     "private": {
       "locked": {
-        "lastModified": 1796262021,
-        "narHash": "sha256-dc/brv327Hzp7hZvr/CzMBNyjuRT4rtOMJ3pR5Qw1aE=",
+        "lastModified": 1796265672,
+        "narHash": "sha256-uZ6Y1FVwseHahA2m9CuQzUrypQgNhbJa6GHJwS+0Wvo=",
         "ref": "refs/heads/main",
-        "rev": "42c975a9568969f7ad4609118a8005c0fe0df1b5",
-        "revCount": 51,
+        "rev": "a74d038d336924d0398bb93eaffd48b6f4e60055",
+        "revCount": 53,
         "type": "git",
         "url": "ssh://git@github.com/GambinoSupremo/nixos-private"
       },
