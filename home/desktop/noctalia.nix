@@ -111,6 +111,22 @@ in
     # One wallpaper folder per theme.
     home.file."Pictures/themes".source = "${inputs.wallpapers}/themes";
 
+    # `noctalia-drift`: list live settings that differ from the repo copy (read only).
+    home.packages = [
+      (pkgs.writeShellApplication {
+        name = "noctalia-drift";
+        runtimeInputs = [
+          pkgs.python3
+          config.programs.noctalia.package
+        ];
+        text = ''
+          repo="$HOME/nixos-config/home/desktop/noctalia/config.toml"
+          [ -f "$repo" ] || repo=${./noctalia/config.toml}
+          exec python3 -I ${./noctalia/drift.py} "''${1:-$repo}"
+        '';
+      })
+    ];
+
     # --- First-run copies ---
     # Only copies a file that isn't there yet.
     home.activation.seedNoctaliaTemplates = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
