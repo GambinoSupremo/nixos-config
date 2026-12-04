@@ -3,7 +3,7 @@ name = "System menu"
 version = "1.0.0"
 author = "gav"
 description = "gavos System menu with an icon per entry; rows from ~/.config/sysmenu/menu.json."
-plugin_api = 24
+plugin_api = 53
 
 [[launcher_provider]]
 id = "menu"

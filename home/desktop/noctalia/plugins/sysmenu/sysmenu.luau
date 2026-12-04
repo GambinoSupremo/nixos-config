@@ -5,17 +5,20 @@
 local entries, byId, children = {}, {}, {}
 local hidden = {} -- ids whose `when` test fails right now
 local hasWhen = false
+local states = {} -- toggle id -> "On"/"Off" subtitle
+local hasState = false
 local lists = {} -- cmd -> rows from `<cmd> rows`
 local last = ""
 
 local function index(list)
-  entries, byId, children, hasWhen = list, {}, {}, false
+  entries, byId, children, hasWhen, hasState = list, {}, {}, false, false
   for _, e in ipairs(list) do
     byId[e.id] = e
     local p = e.parent or ""
     children[p] = children[p] or {}
     table.insert(children[p], e)
     hasWhen = hasWhen or e.when == true
+    hasState = hasState or e.state ~= nil
   end
 end
 
@@ -33,7 +36,7 @@ local function add(out, filter, row)
 end
 
 local function entryRow(e, subtitle)
-  local row = { id = e.id, title = e.title, subtitle = subtitle or e.sub, glyph = e.glyph }
+  local row = { id = e.id, title = e.title, subtitle = subtitle or states[e.id] or e.sub, glyph = e.glyph }
   if e.menu then
     row.query = e.id .. " "
   end
@@ -122,6 +125,34 @@ local function loadHidden()
   end)
 end
 
+-- Night light comes from Noctalia itself; it has no shell status command.
+local function nightlightState()
+  local ok, s = pcall(noctalia.nightlight.state)
+  if not ok or type(s) ~= "table" then
+    return nil
+  end
+  if s.force then
+    return "On"
+  elseif s.active then
+    return "On (schedule)"
+  end
+  return "Off"
+end
+
+local function loadStates()
+  for _, e in ipairs(entries) do
+    if e.state == "plugin:nightlight" then
+      states[e.id] = nightlightState()
+    end
+  end
+  noctalia.runAsync({ "sysmenu", "states" }, function(res)
+    for id, v in string.gmatch(res.stdout or "", "([^\t\n]+)\t(%a+)") do
+      states[id] = v == "on" and "On" or "Off"
+    end
+    render(last)
+  end)
+end
+
 pcall(loadMenu)
 
 function onQuery(text)
@@ -137,6 +168,10 @@ function onQuery(text)
   end
   if hasWhen then
     loadHidden()
+  end
+  -- States: on opening the menu or a section, not on every keystroke.
+  if hasState and (text == "" or (e and text == head .. " ")) then
+    loadStates()
   end
 end
 

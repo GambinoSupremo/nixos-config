@@ -14,6 +14,8 @@ let
   # Sections and lists open in the launcher; everything else runs.
   isMenu = e: e.list != null || lib.any (c: parentOf c.id == e.id) entries;
   conditional = lib.filter (e: e.when != null) entries;
+  # Toggles with a shell on/off test; "plugin:*" ones are read by the plugin itself.
+  stateful = lib.filter (e: e.state != null && !lib.hasPrefix "plugin:" e.state) entries;
   arm = pat: body: ''
     ${lib.escapeShellArg pat})
     ${body}
@@ -104,6 +106,15 @@ let
         esac
       }
 
+      # Toggles' on/off tests.
+      stateful=(${lib.escapeShellArgs (map (e: e.id) stateful)})
+      is_on() {
+        case "$1" in
+          ${lib.concatMapStrings (e: arm e.id e.state) stateful}
+          *) false ;;
+        esac
+      }
+
       # `sysmenu capture 'Region to clipboard'` finds the row by its title.
       by_title() {
         case "$1" in
@@ -113,12 +124,18 @@ let
       }
 
       # `sysmenu` opens the icon menu (Noctalia plugin gav/sysmenu); `sysmenu <id>`
-      # opens a section or runs a row; `sysmenu hidden` lists rows to hide now.
+      # opens a section or runs a row; `sysmenu hidden` lists rows to hide now;
+      # `sysmenu states` prints "<id><tab>on|off" for each toggle.
       case "''${1:-}" in
         "") exec noctalia msg panel-toggle launcher "/sys " ;;
         apps | Apps) exec noctalia msg panel-open launcher ;;
         run) run_entry "''${2:?entry id}" ;;
         hidden) for id in "''${conditional[@]}"; do shows "$id" || echo "$id"; done ;;
+        states)
+          for id in "''${stateful[@]}"; do
+            if is_on "$id" >/dev/null 2>&1; then printf '%s\ton\n' "$id"; else printf '%s\toff\n' "$id"; fi
+          done
+          ;;
         *)
           id=''${1,,}
           [ -z "''${2:-}" ] || id=$(by_title "$id/$2")
@@ -157,6 +174,11 @@ in
             type = lib.types.nullOr lib.types.str;
             default = null;
           };
+          # Shell test, exit 0 = on; shown as the row's subtitle.
+          state = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+          };
         };
       }
     );
@@ -192,6 +214,13 @@ in
           parent = parentOf e.id;
           menu = isMenu e;
           when = e.when != null;
+          state =
+            if e.state == null then
+              null
+            else if lib.hasPrefix "plugin:" e.state then
+              e.state
+            else
+              true;
         }
       ) entries
     );

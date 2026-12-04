@@ -1,29 +1,70 @@
 # shellcheck shell=bash
-# Toggle Hyprland window gaps or transparency/blur live.
+# Toggle window gaps or transparency/blur live (Hyprland or Umbriel).
+# `hypr-toggle state gaps|opacity` exits 0 when that one is on.
+
+umb() { [ -n "${UMBRIEL_SOCKET:-}" ]; }
+
+gaps_on() {
+  if umb; then
+    [ "$(umbriel config get layout.gap)" != "0" ]
+  else
+    [ "$(hyprctl getoption general:gaps_in -j | jq -r '.css // "5"' | awk '{print $1}')" != "0" ]
+  fi
+}
+
+blur_on() {
+  if umb; then
+    [ "$(umbriel config get appearance.blur.enabled)" != "false" ]
+  else
+    [ "$(hyprctl getoption decoration:blur:enabled -j | jq -r '.int // 1')" != "0" ]
+  fi
+}
 
 case "${1:-}" in
+  state)
+    case "${2:-}" in
+      gaps) gaps_on ;;
+      opacity) blur_on ;;
+      *) exit 2 ;;
+    esac
+    ;;
   gaps)
-    cur=$(hyprctl getoption general:gaps_in -j | jq -r '.css // "5"' | awk '{print $1}')
-    if [ "$cur" = "0" ]; then
-      hyprctl eval 'hl.config({ general = { gaps_in = 5, gaps_out = 10 } })' >/dev/null
-      notify-send -a Desktop -t 2000 "Window gaps" "Normal"
-    else
-      hyprctl eval 'hl.config({ general = { gaps_in = 0, gaps_out = 0 } })' >/dev/null
+    if gaps_on; then
+      if umb; then
+        for k in layout.gap layout.struts.left layout.struts.right; do umbriel config set "$k" 0 >/dev/null; done
+      else
+        hyprctl eval 'hl.config({ general = { gaps_in = 0, gaps_out = 0 } })' >/dev/null
+      fi
       notify-send -a Desktop -t 2000 "Window gaps" "Off"
+    else
+      if umb; then
+        for k in layout.gap layout.struts.left layout.struts.right; do umbriel config unset "$k" >/dev/null; done
+      else
+        hyprctl eval 'hl.config({ general = { gaps_in = 5, gaps_out = 10 } })' >/dev/null
+      fi
+      notify-send -a Desktop -t 2000 "Window gaps" "Normal"
     fi
     ;;
   opacity)
-    blur=$(hyprctl getoption decoration:blur:enabled -j | jq -r '.int // 1')
-    if [ "$blur" = "0" ]; then
-      hyprctl eval 'hl.config({ decoration = { inactive_opacity = 0.98, blur = { enabled = true } } })' >/dev/null
-      notify-send -a Desktop -t 2000 "Window transparency" "On"
-    else
-      hyprctl eval 'hl.config({ decoration = { inactive_opacity = 1.0, blur = { enabled = false } } })' >/dev/null
+    # Umbriel can only switch blur live; its inactive opacity is a window rule.
+    if blur_on; then
+      if umb; then
+        umbriel config set appearance.blur.enabled false >/dev/null
+      else
+        hyprctl eval 'hl.config({ decoration = { inactive_opacity = 1.0, blur = { enabled = false } } })' >/dev/null
+      fi
       notify-send -a Desktop -t 2000 "Window transparency" "Solid"
+    else
+      if umb; then
+        umbriel config unset appearance.blur.enabled >/dev/null
+      else
+        hyprctl eval 'hl.config({ decoration = { inactive_opacity = 0.98, blur = { enabled = true } } })' >/dev/null
+      fi
+      notify-send -a Desktop -t 2000 "Window transparency" "On"
     fi
     ;;
   *)
-    echo "usage: hypr-toggle gaps|opacity" >&2
+    echo "usage: hypr-toggle gaps|opacity|state <gaps|opacity>" >&2
     exit 1
     ;;
 esac
