@@ -32,12 +32,6 @@ let
     shift
     exec "$@"
   '';
-  battlenet = pkgs.writeShellScript "umbriel-battlenet" ''
-    if ${umbriel} windows --json | ${jq} -e 'any(.[]; .scratchpad == "battlenet")' >/dev/null; then
-      exec ${umbriel} msg scratchpad-toggle battlenet
-    fi
-    exec noctalia msg notification-show Battle.net 'Not running, nothing to show.'
-  '';
   dnd = pkgs.writeShellScript "umbriel-dnd" ''
     if noctalia msg notification-dnd-status | grep -qx on; then
       noctalia msg notification-dnd-set off
@@ -53,8 +47,8 @@ in
   config = lib.mkIf osConfig.gav.sessions.umbriel {
     xdg.configFile."umbriel/config.toml".text =
       builtins.replaceStrings
-        [ "@BOOTSTRAP@" "@SUMMON@" "@BATTLENET@" "@DND@" ]
-        [ "${bootstrap}" "${summon}" "${battlenet}" "${dnd}" ]
+        [ "@BOOTSTRAP@" "@SUMMON@" "@DND@" ]
+        [ "${bootstrap}" "${summon}" "${dnd}" ]
         (builtins.readFile ./umbriel/config.toml);
     xdg.configFile."umbriel/games.toml".source = ./umbriel/games.toml;
   };

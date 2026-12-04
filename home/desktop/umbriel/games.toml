@@ -62,7 +62,7 @@ default_floating = true
 default_fullscreen = false
 
 # Battle.net (Lutris/umu: steam_app_default) isn't a game. Its main window hides in a
-# scratchpad (Mod+Alt+B); the login window floats on ws 2 since it can ask for a password.
+# scratchpad (no key to show it); the login window floats on ws 2 since it can ask for a password.
 [[window_rule]]
 match.app_id = "^steam_app_default$"
 match.title = '^Battle\.net'
