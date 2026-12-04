@@ -16,13 +16,11 @@ in
 lib.mkIf (!host.isVM) {
   services.voxtype = {
     enable = true;
-    # Temporary: the package is missing sqlite (nixpkgs, Nov 2026).
-    package = pkgs.voxtype-vulkan.overrideAttrs (o: {
-      buildInputs = o.buildInputs ++ [ pkgs.sqlite ];
-    });
+    package = pkgs.voxtype-vulkan;
     settings = {
       state_file = "auto"; # needed by `voxtype record toggle`
       hotkey.enabled = false; # the compositor bind does it
+      osd.enabled = false; # Noctalia shows the dictating indicator
       audio.feedback = {
         enabled = true;
         theme = "subtle";
@@ -31,9 +29,9 @@ lib.mkIf (!host.isVM) {
         model = "${model}";
         language = "en";
       };
-      # Shortcuts are off while it types, in case Super is still held down.
-      output.pre_output_command = "hyprctl eval 'hl.dispatch(hl.dsp.submap(\"dictation\"))'";
-      output.post_output_command = "hyprctl eval 'hl.dispatch(hl.dsp.submap(\"reset\"))'";
+      # Shortcuts are off while it types on Hyprland, in case Super is still held down.
+      output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
+      output.post_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("reset"))' '';
       output.notification = {
         on_recording_start = true;
         on_transcription = false;
