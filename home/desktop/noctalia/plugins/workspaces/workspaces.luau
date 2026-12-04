@@ -6,12 +6,15 @@ local comp = noctalia.compositor.name() or ""
 local list = {}
 local busy = false
 local pending = false
+local cachedOutput = nil
 
+-- Compositor/async callbacks lack the bar snapshot, so cache the monitor name from update().
 local function myOutput()
-  if type(barWidget.outputName) == "function" then
-    return barWidget.outputName()
+  local out = type(barWidget.outputName) == "function" and barWidget.outputName() or barWidget.outputName
+  if type(out) == "string" and out ~= "" then
+    cachedOutput = out
   end
-  return barWidget.outputName
+  return cachedOutput
 end
 
 local function switchWorkspace(w)
@@ -92,6 +95,18 @@ function refresh()
         finish(nil)
         return
       end
+      if not out or out == "" then
+        local seen = nil
+        for _, w in ipairs(data) do
+          if type(w) == "table" and type(w.output) == "string" and w.output ~= "" then
+            if seen and seen ~= w.output then
+              finish(nil)
+              return
+            end
+            seen = w.output
+          end
+        end
+      end
       local rows = {}
       for _, w in ipairs(data) do
         if type(w) == "table" and (not out or out == "" or w.output == out) then
@@ -119,6 +134,10 @@ function refresh()
   if comp == "hyprland" then
     noctalia.runAsync({ "hyprctl", "-j", "monitors" }, function(mres)
       local mok, mons = pcall(noctalia.json.decode, mres.stdout or "")
+      if (not out or out == "") and mok and type(mons) == "table" and #mons > 1 then
+        finish(nil)
+        return
+      end
       local activeId, monFocused = nil, false
       if mok and type(mons) == "table" then
         for _, m in ipairs(mons) do
