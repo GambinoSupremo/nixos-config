@@ -3,12 +3,26 @@ name = "Status icons"
 version = "1.0.0"
 author = "gav"
 description = "Bar icons that only show while something is on: dictation, pending update."
-plugin_api = 24
+plugin_api = 36
 
 # Mic icon while voxtype is recording or transcribing.
 [[widget]]
 id = "dictating"
 entry = "dictating.luau"
+
+# Click-through glowing screen border while voxtype is listening or transcribing.
+[[layer]]
+id = "dictating-glow"
+entry = "glow.luau"
+layer = "overlay"
+anchors = ["top", "bottom", "left", "right"]
+width = 0
+height = 0
+exclusive_zone = -1
+keyboard = "none"
+click_through = true
+output = "focused"
+visible = false
 
 # Dot once nixpkgs in ~/nixos-config/flake.lock is over 10 days old. Click runs update.
 [[widget]]

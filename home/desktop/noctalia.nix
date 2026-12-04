@@ -28,6 +28,8 @@ in
       default = [
         "gav/sysmenu"
         "gav/status"
+        "gav/workspaces"
+        "noctalia/bongocat"
         "omerfuyar/overview"
       ];
     };
@@ -105,8 +107,9 @@ in
       systemd.enable = true;
     };
 
-    # Bar icons that only show while on (enabled via gav.noctalia.plugins).
+    # Custom bar plugins (enabled via gav.noctalia.plugins).
     xdg.dataFile."noctalia/plugins/status".source = ./noctalia/plugins/status;
+    xdg.dataFile."noctalia/plugins/workspaces".source = ./noctalia/plugins/workspaces;
 
     # One wallpaper folder per theme.
     home.file."Pictures/themes".source = "${inputs.wallpapers}/themes";
@@ -204,6 +207,23 @@ in
       for pid in want["plugins"]:
           if pid not in enabled:
               subprocess.run([noctalia, "msg", "plugins", "enable", pid], check=False, stdout=subprocess.DEVNULL)
+
+      # One-time bar placement: custom workspaces widget + Bongo Cat beside clock.
+      import os
+      bar_stamp = os.path.expanduser("~/.cache/noctalia-bar-ws-cat-migrated")
+      if not os.path.exists(bar_stamp):
+          start = get_toml("bar.default.start") or []
+          center = get_toml("bar.default.center") or []
+          end = get_toml("bar.default.end") or []
+          if "workspaces" in start and "gav/workspaces:workspaces" not in start:
+              start = ["gav/workspaces:workspaces" if x == "workspaces" else x for x in start]
+              set_val("bar.default.start", toml_list(start))
+          if "cat" not in (start + center + end):
+              idx = center.index("clock") + 1 if "clock" in center else len(center)
+              center = center[:idx] + ["cat"] + center[idx:]
+              set_val("bar.default.center", toml_list(center))
+          os.makedirs(os.path.dirname(bar_stamp), exist_ok=True)
+          open(bar_stamp, "w").close()
 
       for key, field in [
           ("theme.templates.builtin_ids", "builtinTemplates"),

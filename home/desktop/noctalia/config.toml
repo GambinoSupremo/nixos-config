@@ -3,8 +3,8 @@
 background_opacity = 1.0
 compositor_blur = false
 capsule = false
-start = [ "control-center", "workspaces" ]
-center = [ "weather", "clock", "caffeine" ] # equal-width icons keep the clock dead centre
+start = [ "control-center", "gav/workspaces:workspaces" ]
+center = [ "weather", "clock", "cat", "caffeine" ] # equal-width icons keep the clock dead centre
 end = [ "gav/status:dictating", "media", "privacy", "notifications", "tray", "network", "cpu", "gav/status:update", "theme", "volume" ] # volume stays far right
 color = "on_surface"
 font_weight = 400
@@ -310,6 +310,11 @@ focused_color = "primary"
 occupied_color = "on_surface"
 empty_color = "on_surface_variant"
 
-# System menu icons and on-only status icons (home/desktop/noctalia/plugins).
+[widget.cat]
+type = "noctalia/bongocat:cat"
+audio_spectrum = true
+tappy_mode = true
+
+# System menu icons, on-only status icons, workspaces, and Bongo Cat.
 [plugins]
-enabled = ["gav/sysmenu", "gav/status", "omerfuyar/overview"]
+enabled = ["gav/sysmenu", "gav/status", "gav/workspaces", "noctalia/bongocat", "omerfuyar/overview"]

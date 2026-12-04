@@ -1,0 +1,10 @@
+id = "gav/workspaces"
+name = "Workspaces"
+version = "1.0.0"
+author = "gav"
+description = "Active workspace as a solid rounded square, inactive workspaces as numbers."
+plugin_api = 56
+
+[[widget]]
+id = "workspaces"
+entry = "workspaces.luau"
