@@ -78,6 +78,15 @@ let
     runtimeInputs = [ pkgs.imagemagick ];
     text = builtins.readFile ./scripts/wallpaper-check.sh;
   };
+
+  wallpaper-import = pkgs.writeShellApplication {
+    name = "wallpaper-import";
+    runtimeInputs = [
+      pkgs.imagemagick
+      pkgs.git
+    ];
+    text = builtins.readFile ./scripts/wallpaper-import.sh;
+  };
 in
 {
   options.gav.hooks.onThemeChange = lib.mkOption {
@@ -103,6 +112,7 @@ in
       theme
       theme-install
       wallpaper-check
+      wallpaper-import
     ];
 
     # Keep one staging subfolder per theme in ~/Pictures/wallpaper-inbox.
