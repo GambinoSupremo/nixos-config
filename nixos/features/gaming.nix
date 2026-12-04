@@ -101,6 +101,9 @@ lib.mkIf config.gav.features.gaming.enable {
   # Left on, this makes several Proton games stutter badly.
   boot.kernel.sysctl."kernel.split_lock_mitigate" = 0;
 
+  # Keep ASLR mappings above 0x700000000000 so Proton's seccomp filter won't kill wine64-preloader.
+  boot.kernel.sysctl."vm.mmap_rnd_bits" = 28;
+
   # --- Lutris fixes ---
   # Lutris still bundles gtk2, which nixpkgs marks broken.
   nixpkgs.config.problems.handlers."gtk+".broken = "ignore";
