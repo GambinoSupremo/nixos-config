@@ -329,7 +329,7 @@ let
       [ -f "${watchPid}" ] && kill -- "-$(cat "${watchPid}")" 2>/dev/null; rm -f "${watchPid}"
       rm -f "$cfg"
       ${umbriel} msg config-reload >/dev/null
-      aw=$(${pkgs.wlr-randr}/bin/wlr-randr --json | $jq -r '.[] | select(.model == "Dell AW3423DW") | .name')
+      aw=$(${pkgs.wlr-randr}/bin/wlr-randr --json | $jq -r '.[] | select(.model == "${alienwareModel}") | .name')
       moveAll on 2 "''${aw:-DP-1}"
       ${umbriel} output-destroy SUNSHINE >/dev/null
       ;;

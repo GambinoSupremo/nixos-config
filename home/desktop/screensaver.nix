@@ -1,6 +1,11 @@
 # Screensaver: text effects full screen on every monitor, gone on any input.
 # Starts after 5 idle minutes, screens off after 10, never while gaming.
-{ pkgs, ... }:
+{
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}:
 
 let
   logo = pkgs.runCommand "screensaver-logo" { } ''
@@ -25,14 +30,21 @@ let
       pkgs.jq
       pkgs.procps
       pkgs.swayidle
-    ];
+    ]
+    ++ lib.optional osConfig.gav.sessions.umbriel osConfig.programs.umbriel.package;
     text = ''
       hypr() { [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && hyprctl version >/dev/null 2>&1; }
+      umbriel_up() { [ -n "''${UMBRIEL_SOCKET:-}" ] && command -v umbriel >/dev/null 2>&1; }
 
       # A Steam game, or any fullscreen window that isn't the screensaver itself.
       gaming() {
         pgrep -f 'SteamLaunc[h] AppId=' >/dev/null && return 0
-        hypr && hyprctl clients -j | jq -e 'any(.[]; .fullscreen >= 2 and .class != "screensaver")' >/dev/null
+        if hypr; then
+          hyprctl clients -j | jq -e 'any(.[]; .fullscreen >= 2 and .class != "screensaver")' >/dev/null && return 0
+        elif umbriel_up; then
+          umbriel windows --json | jq -e 'any(.[]; .fullscreen == true and .app_id != "screensaver")' >/dev/null && return 0
+        fi
+        return 1
       }
 
       start() {

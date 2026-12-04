@@ -44,11 +44,11 @@ in
         "hyprland"
         "kcolorscheme"
         "luciole"
-        "niri"
         "qt"
         "starship"
         "umbriel"
-      ];
+      ]
+      ++ lib.optional sessions.niri "niri";
     };
     templates.community = lib.mkOption {
       description = "Enabled Noctalia community app templates.";
@@ -154,7 +154,11 @@ in
     # Restart Noctalia when plugin code changes, and sync declared plugins + templates.
     home.activation.syncNoctalia = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
             export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-            export WAYLAND_DISPLAY="''${WAYLAND_DISPLAY:-wayland-1}"
+            if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+              for s in "$XDG_RUNTIME_DIR"/wayland-*; do
+                [ -S "$s" ] && { export WAYLAND_DISPLAY="''${s##*/}"; break; }
+              done
+            fi
             n=${config.programs.noctalia.package}/bin/noctalia
             pdir="${config.xdg.dataHome}/noctalia/plugins"
             stamp="${config.xdg.cacheHome}/noctalia-plugin-targets"
