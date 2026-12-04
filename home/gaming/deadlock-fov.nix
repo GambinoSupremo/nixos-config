@@ -19,6 +19,12 @@ let
     text = ''
       f="$HOME/.local/share/Steam/steamapps/common/Deadlock/game/citadel/gameinfo.gi"
       [ -f "$f" ] || exit 0
+      # Mod Manager performance presets overwrite r_aspectratio (e.g. 2.2 for 16:9); restore 2.7.
+      if grep -q '"r_aspectratio".*dmm-perf' "$f"; then
+        sed -i 's|^\(\t\t"r_aspectratio"\).*|\1 "2.7"\r|' "$f"
+        echo "restored r_aspectratio 2.7 after dmm-perf"
+        exit 0
+      fi
       grep -q '"r_aspectratio"' "$f" && exit 0
       # The file uses CRLF; slot the line in after a ConVar every version has had.
       if ! grep -qP '^\t\t"cl_usesocketsforloopback"' "$f"; then
