@@ -45,6 +45,7 @@ in
         "niri"
         "qt"
         "starship"
+        "umbriel"
       ];
     };
     templates.community = lib.mkOption {
