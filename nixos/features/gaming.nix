@@ -17,7 +17,7 @@ let
     while IFS= read -r ev; do
       case "$ev" in openwindow\>\>*) ;; *) continue ;; esac
       IFS=, read -r a _ cls title <<< "''${ev#openwindow>>}"
-      case "$cls" in steam_app_*|*.exe) ;; *) continue ;; esac
+      case "$cls" in steam_app_*|*.exe|dota2) ;; *) continue ;; esac
       case "$title" in Launcher|broken) continue ;; esac
       sleep 1
       hyprctl clients -j | $jq -e --arg a "0x$a" '.[] | select(.address == $a and .fullscreen == 0 and (.floating | not) and (any(.tags[]; startswith("windowed")) | not))' >/dev/null || continue

@@ -40,7 +40,7 @@ let
     hyprctl dispatch 'hl.dsp.focus({ workspace = "2" })'
     sleep 0.5
     # Focus a running game (fullscreen) so Big Picture doesn't keep the controller on reconnect.
-    hyprctl clients -j | $jq -r '.[] | select((.class | test("^steam_app_|[.]exe$")) and (.floating | not) and (.title | test("^Battle[.]net") | not)) | "\(.address) \(.fullscreen)"' |
+    hyprctl clients -j | $jq -r '.[] | select((.class | test("^steam_app_|[.]exe$|^dota2$")) and (.floating | not) and (.title | test("^Battle[.]net") | not)) | "\(.address) \(.fullscreen)"' |
     while read -r a fs; do
       hyprctl dispatch "hl.dsp.focus({ window = \"address:$a\" })"
       [ "$fs" = 0 ] && hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })'
@@ -69,7 +69,7 @@ let
       esac
       case "$ev" in openwindow\>\>*|movewindowv2\>\>*) ;; *) continue ;; esac
       # Battle.net's main window stays hidden (dotfiles hypr/rule.lua), even on a stream.
-      hyprctl clients -j | ${pkgs.jq}/bin/jq -r '.[] | select((.class | test("^steam_app_|[.]exe$")) and .workspace.name != "2" and .title != "Battle.net") | .address' |
+      hyprctl clients -j | ${pkgs.jq}/bin/jq -r '.[] | select((.class | test("^steam_app_|[.]exe$|^dota2$")) and .workspace.name != "2" and .title != "Battle.net") | .address' |
       while read -r a; do
         hyprctl dispatch "hl.dsp.window.move({ workspace = \"2\", window = \"address:$a\", follow = true })"
       done
@@ -77,7 +77,7 @@ let
       # Focus each new game window and make sure it's fullscreen.
       case "$ev" in openwindow\>\>*) ;; *) continue ;; esac
       IFS=, read -r a _ cls _ <<< "''${ev#openwindow>>}"
-      case "$cls" in steam_app_*|*.exe) ;; *) continue ;; esac
+      case "$cls" in steam_app_*|*.exe|dota2) ;; *) continue ;; esac
       sleep 1
       # Battle.net shares WoW's class but isn't a game; its title arrives after it opens.
       hyprctl clients -j | ${pkgs.jq}/bin/jq -e --arg a "0x$a" '.[] | select(.address == $a and (.title | test("^Battle[.]net")))' >/dev/null && continue
@@ -268,17 +268,17 @@ let
     xwayland_primary_output = "SUNSHINE"
 
     [[window_rule]]
-    match.app_id = "^(steam|steam_app_.*|.*\\.exe)$"
+    match.app_id = "^(steam|steam_app_.*|.*\\.exe|dota2)$"
     default_output = "SUNSHINE"
     default_workspace = 1
     default_focused = true
 
     [[window_rule]]
-    match.app_id = "^(steam_app_.*|.*\\.exe)$"
+    match.app_id = "^(steam_app_.*|.*\\.exe|dota2)$"
     default_fullscreen = true
 
     [[window_rule]]
-    match.app_id = "^(steam_app_.*|.*\\.exe)$"
+    match.app_id = "^(steam_app_.*|.*\\.exe|dota2)$"
     match.title = "^(Launcher|broken)$"
     default_fullscreen = false
   '';
@@ -300,7 +300,7 @@ let
         ${umbriel} msg window-focus "$id" >/dev/null
         ${umbriel} windows --json | $jq -e --arg id "$id" '.[] | select((.id | tostring) == $id and (.fullscreen or .floating | not))' >/dev/null &&
           ${umbriel} msg window-toggle-fullscreen >/dev/null
-      done <<< "$(echo "$ev" | $jq -r '.data[]? | select(.app_id | test("^steam_app_|[.]exe$")) | "\(.id) \(.output)"')"
+      done <<< "$(echo "$ev" | $jq -r '.data[]? | select(.app_id | test("^steam_app_|[.]exe$|^dota2$")) | "\(.id) \(.output)"')"
     done
   '';
   umbrielStream = pkgs.writeShellScript "sunshine-umbriel-stream" ''
@@ -308,7 +308,7 @@ let
     cfg="$HOME/.config/umbriel/stream.toml"
     # Focus each matching window, then move it (the move acts on the focused window).
     moveAll() {
-      ${umbriel} windows --json | $jq -r --arg sel "$1" '.[] | select(.app_id | test("^(steam|steam_app_.*|.*[.]exe)$")) | select((.output == "SUNSHINE") == ($sel == "on")) | .id' |
+      ${umbriel} windows --json | $jq -r --arg sel "$1" '.[] | select(.app_id | test("^(steam|steam_app_.*|.*[.]exe|dota2)$")) | select((.output == "SUNSHINE") == ($sel == "on")) | .id' |
       while read -r id; do
         ${umbriel} msg window-focus "$id" >/dev/null
         ${umbriel} msg window-move-to-workspace-silent "$2" --output "$3" >/dev/null

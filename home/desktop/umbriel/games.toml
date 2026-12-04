@@ -14,9 +14,9 @@ match.app_id = "^steam$"
 match.title = "^(?!Steam$)"
 default_floating = true
 
-# Proton's Wayland mode names the window after the exe (deadlock.exe).
+# Proton's Wayland mode names the window after the exe (deadlock.exe); native Linux games use their own id (dota2).
 [[window_rule]]
-match.app_id = '^(steam_app_.*|.*\.exe)$'
+match.app_id = '^(steam_app_.*|.*\.exe|dota2)$'
 default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
 default_workspace = 2
 default_focused = false
@@ -27,7 +27,7 @@ confine_pointer = true
 
 # Pre-launch "Launcher" windows (updaters, anti-cheat prompts) float at their own size.
 [[window_rule]]
-match.app_id = '^(steam_app_.*|.*\.exe)$'
+match.app_id = '^(steam_app_.*|.*\.exe|dota2)$'
 match.title = "^(Launcher|broken)$"
 default_floating = true
 default_fullscreen = false

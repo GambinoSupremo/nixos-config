@@ -25,7 +25,7 @@ let
     NOCTALIA = "${noctalia}"
     UMBRIEL = "${umbriel}"
     HYPRCTL = "${hyprctl}"
-    GAME_RE = re.compile(r"^(steam_app_.*|.*\.exe|gamescope)$", re.I)
+    GAME_RE = re.compile(r"^(steam_app_.*|.*\.exe|dota2|gamescope)$", re.I)
 
     auto_on = False
 
