@@ -46,9 +46,7 @@ in
 {
   config = lib.mkIf osConfig.gav.sessions.umbriel {
     xdg.configFile."umbriel/config.toml".text =
-      builtins.replaceStrings
-        [ "@BOOTSTRAP@" "@SUMMON@" "@DND@" ]
-        [ "${bootstrap}" "${summon}" "${dnd}" ]
+      builtins.replaceStrings [ "@BOOTSTRAP@" "@SUMMON@" "@DND@" ] [ "${bootstrap}" "${summon}" "${dnd}" ]
         (builtins.readFile ./umbriel/config.toml);
     xdg.configFile."umbriel/games.toml".source = ./umbriel/games.toml;
   };
