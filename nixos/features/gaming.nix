@@ -4,7 +4,6 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 
@@ -28,21 +27,13 @@ let
   '';
 in
 lib.mkIf config.gav.features.gaming.enable {
-  # --- Deadlock Mod Manager ---
-  # Download it prebuilt instead of compiling it.
-  nix.settings = {
-    substituters = [ "https://deadlock-mod-manager.cachix.org" ];
-    trusted-public-keys = [
-      "deadlock-mod-manager.cachix.org-1:wUjtzL6yN2i9zTq1YrXHBr0mx3LP7tBGsosk3N+/A/M="
-    ];
-  };
-
   # --- Fullscreen new game windows ---
   systemd.user.services.game-fullscreen = {
     description = "Fullscreen new game windows on Hyprland";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
     path = [ config.programs.hyprland.package ];
     serviceConfig = {
       ExecStart = gameFullscreen;
@@ -132,6 +123,6 @@ lib.mkIf config.gav.features.gaming.enable {
     lutris
     wowup-cf # WoW addon manager
     mangohud
-    inputs.deadlock-mod-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
+    deadlock-mod-manager
   ];
 }

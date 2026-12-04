@@ -33,11 +33,6 @@
       flake = false;
     };
 
-    # Straight from the developers because nixpkgs has an old version.
-    # No nixpkgs.follows, so it downloads prebuilt (gaming.nix).
-    # Go back to pkgs.deadlock-mod-manager once nixpkgs catches up.
-    deadlock-mod-manager.url = "github:deadlock-mod-manager/deadlock-mod-manager/v2.1.1";
-
     # Noctalia's file manager, not in nixpkgs. The cachix branch is always
     # prebuilt; no nixpkgs.follows so the cache matches (desktop.nix).
     luciole.url = "github:noctalia-dev/luciole/cachix";
