@@ -52,7 +52,6 @@ in
       description = "Enabled Noctalia community app templates.";
       type = lib.types.listOf lib.types.str;
       default = [
-        "claude-code"
         "sone"
         "pywalfox"
         "zen-browser"

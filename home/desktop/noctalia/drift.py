@@ -9,7 +9,7 @@ import sys
 import tomllib
 
 # Per-monitor, per-wallpaper and personal keys: noise or private.
-IGNORE = ("lockscreen_widgets.", "wallpaper.", "location.")
+IGNORE = ("lockscreen_widgets.", "wallpaper.", "location.", "weather.")
 
 
 def flat(d, prefix=""):
@@ -32,11 +32,13 @@ def keep(key):
     return not key.startswith(IGNORE)
 
 
-repo_path = sys.argv[1] if len(sys.argv) > 1 else os.environ["NOCTALIA_REPO_CONFIG"]
+repo_path = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("NOCTALIA_REPO_CONFIG")
+if not repo_path:
+    sys.exit("Usage: noctalia-drift [path/to/config.toml]")
 try:
     with open(repo_path, "rb") as f:
         repo = {k: v for k, v in flat(tomllib.load(f)).items() if keep(k)}
-except OSError as e:
+except (OSError, tomllib.TOMLDecodeError) as e:
     sys.exit(f"Can't read the repo config: {e}")
 
 r = subprocess.run(
@@ -46,7 +48,10 @@ r = subprocess.run(
 )
 if r.returncode != 0:
     sys.exit(f"Can't read live settings (is Noctalia running?): {r.stderr.strip()}")
-live = {k: v for k, v in flat(tomllib.loads(r.stdout)).items() if keep(k)}
+try:
+    live = {k: v for k, v in flat(tomllib.loads(r.stdout)).items() if keep(k)}
+except tomllib.TOMLDecodeError as e:
+    sys.exit(f"Can't parse live settings: {e}")
 
 changed = sorted(k for k in repo.keys() & live.keys() if norm(repo[k]) != norm(live[k]))
 live_only = sorted(live.keys() - repo.keys())

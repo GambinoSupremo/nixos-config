@@ -84,20 +84,8 @@ enabled = true
 
 [notification]
 position = "top_center" # under the clock
-# Small pings (Claude replies, screenshots, ...) toast but skip the bell history.
-filter_order = [ "claude-code", "claude-floating", "claude-app", "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-code", "convert", "theme", "font", "web-apps", "spotify", "sone" ]
-
-    [notification.filter.claude-code]
-    match = "com.claude.code"
-    save_history = false
-
-    [notification.filter.claude-floating]
-    match = "com.claude.floating"
-    save_history = false
-
-    [notification.filter.claude-app]
-    match = "claude"
-    save_history = false
+# Small pings (screenshots, theme switches, ...) toast but skip the bell history.
+filter_order = [ "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-code", "convert", "theme", "font", "web-apps", "spotify", "sone" ]
 
     [notification.filter.ghostty]
     match = "com.mitchellh.ghostty"
@@ -191,10 +179,10 @@ source = "wallpaper"
         "luciole",
         "niri",
         "qt",
-        "starship"
+        "starship",
+        "umbriel"
     ]
     community_ids = [
-        "claude-code",
         "sone",
         "pywalfox",
         "zen-browser",
@@ -256,7 +244,6 @@ directory = "/home/gav/Pictures/themes"
     path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
 
 [weather]
-address = "Kirkland, WA"
 unit = "imperial"
 
 # Accent touches: logo, current workspace and clock take the theme's main colour.

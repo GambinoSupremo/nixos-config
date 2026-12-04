@@ -5,11 +5,16 @@
 inbox=${WALLPAPER_INBOX:-$HOME/Pictures/wallpaper-inbox}
 repo=${WALLPAPER_REPO:-$HOME/Projects/wallpapers}
 all=0
-[ "${1:-}" = "--all" ] && all=1
+case "${1:-}" in
+  "") ;;
+  --all) all=1 ;;
+  *) echo "usage: wallpaper-import [--all]" >&2; exit 1 ;;
+esac
 
 [ -d "$inbox" ] || { echo "No inbox: $inbox" >&2; exit 1; }
 [ -d "$repo/themes" ] || { echo "No wallpapers repo: $repo" >&2; exit 1; }
 
+shopt -s nullglob
 moved=0
 skipped=0
 for dir in "$inbox"/*/; do
@@ -17,11 +22,11 @@ for dir in "$inbox"/*/; do
   while IFS= read -r -d "" f; do
     name=$(basename "$f")
     dims=$(identify -format '%w %h' "${f}[0]" 2>/dev/null || true)
-    if [ -z "$dims" ]; then
+    read -r w h _ <<<"$dims"
+    if [[ ! "$w" =~ ^[0-9]+$ || ! "$h" =~ ^[0-9]+$ ]]; then
       echo "SKIP  $slug/$name (not a readable image)"
       skipped=$((skipped + 1)); continue
     fi
-    read -r w h <<<"$dims"
     flag=""
     [ "$w" -lt 2560 ] && flag="SMALL"
     [ -z "$flag" ] && [ "$h" -gt "$w" ] && flag="TALL"
@@ -33,11 +38,12 @@ for dir in "$inbox"/*/; do
       echo "SKIP  $slug/$name (no theme folder $slug in the repo)"
       skipped=$((skipped + 1)); continue
     fi
-    if [ -e "$repo/themes/$slug/$name" ]; then
+    dst="$repo/themes/$slug/$name"
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
       echo "SKIP  $slug/$name (a file with that name is already there)"
       skipped=$((skipped + 1)); continue
     fi
-    mv -n "$f" "$repo/themes/$slug/$name"
+    mv -n -- "$f" "$dst"
     echo "MOVED $slug/$name (${w}x${h})"
     moved=$((moved + 1))
   done < <(find "$dir" -maxdepth 1 -type f -print0 | sort -z)
@@ -50,6 +56,6 @@ git -C "$repo" status --short
 cat <<EOF
 
 Next:
-  1. Commit and push the wallpapers repo (cd $repo; git add themes; git commit; git push).
-  2. Then run 'update' (or ask for the wallpapers pin to be refreshed) so ~/Pictures/themes sees them.
+  1. Ask your assistant to save and upload the new wallpapers in $repo.
+  2. Then run 'update' (or refresh the wallpapers pin) so ~/Pictures/themes sees them.
 EOF

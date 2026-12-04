@@ -2,21 +2,26 @@
 # Toggle window gaps or transparency/blur live (Hyprland or Umbriel).
 # `hypr-toggle state gaps|opacity` exits 0 when that one is on.
 
-umb() { [ -n "${UMBRIEL_SOCKET:-}" ]; }
+umb() { [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "${UMBRIEL_SOCKET}" ]; }
 
 gaps_on() {
+  local cur
   if umb; then
-    [ "$(umbriel config get layout.gap)" != "0" ]
+    cur=$(umbriel config get layout.gap) || return 1
   else
-    [ "$(hyprctl getoption general:gaps_in -j | jq -r '.css // "5"' | awk '{print $1}')" != "0" ]
+    cur=$(hyprctl getoption general:gaps_in -j | jq -r '.css // "5"' | awk '{print $1}') || return 1
   fi
+  [ -n "$cur" ] && [ "$cur" != "0" ]
 }
 
 blur_on() {
+  local cur
   if umb; then
-    [ "$(umbriel config get appearance.blur.enabled)" != "false" ]
+    cur=$(umbriel config get appearance.blur.enabled) || return 1
+    [ -n "$cur" ] && [ "$cur" != "false" ]
   else
-    [ "$(hyprctl getoption decoration:blur:enabled -j | jq -r '.int // 1')" != "0" ]
+    cur=$(hyprctl getoption decoration:blur:enabled -j | jq -r '.int // 1') || return 1
+    [ -n "$cur" ] && [ "$cur" != "0" ]
   fi
 }
 

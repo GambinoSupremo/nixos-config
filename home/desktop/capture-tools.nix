@@ -96,6 +96,7 @@ let
   hypr-toggle = pkgs.writeShellApplication {
     name = "hypr-toggle";
     runtimeInputs = [
+      pkgs.gawk
       pkgs.jq
       pkgs.libnotify
     ];

@@ -23,7 +23,7 @@ let
   # --- Session start scripts ---
   # Hand the display settings to systemd, then restart what depends on them.
   mangoSessionBootstrap = pkgs.writeShellScript "mango-session-bootstrap" ''
-    systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE
+    systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE UMBRIEL_SOCKET
     systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MANGO_INSTANCE_SIGNATURE
     dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP MANGO_INSTANCE_SIGNATURE
     systemctl --user reset-failed
@@ -34,6 +34,7 @@ let
   '';
 
   hyprSessionBootstrap = pkgs.writeShellScript "hypr-session-bootstrap" ''
+    systemctl --user unset-environment UMBRIEL_SOCKET MANGO_INSTANCE_SIGNATURE
     systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE
     dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE
     systemctl --user reset-failed
