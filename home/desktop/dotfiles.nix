@@ -30,7 +30,10 @@ let
     systemctl --user restart noctalia.service
     # Sunshine needs the compositor env for wlr screen capture.
     systemctl --user restart sunshine.service
-    ${lib.optionalString (!isVM) "systemctl --user start --no-block battlenet-background.service"}
+    ${lib.optionalString (!isVM) ''
+      systemctl --user restart game-dnd.service vesktop-ptt.service || true
+      systemctl --user start --no-block battlenet-background.service
+    ''}
   '';
 
   hyprSessionBootstrap = pkgs.writeShellScript "hypr-session-bootstrap" ''
@@ -41,7 +44,11 @@ let
     systemctl --user restart noctalia.service
     # Sunshine needs the compositor env for wlr screen capture.
     systemctl --user restart sunshine.service
-    ${lib.optionalString (!isVM) "systemctl --user start --no-block battlenet-background.service"}
+    ${lib.optionalString (!isVM) ''
+      systemctl --user restart game-dnd.service || true
+      systemctl --user stop vesktop-ptt.service || true
+      systemctl --user start --no-block battlenet-background.service
+    ''}
   '';
 
   # --- Hyprland fallback ---

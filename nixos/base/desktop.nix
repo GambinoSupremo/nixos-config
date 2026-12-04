@@ -108,8 +108,12 @@ in
           "gtk"
         ];
       };
-      # Upstream sets umbriel;gtk; add Luciole dialogs and the keyring here too.
+      # Upstream sets umbriel;gtk; keep that fallback for screen share + screenshots.
       config.umbriel = lib.mkIf cfg.umbriel {
+        default = [
+          "umbriel"
+          "gtk"
+        ];
         "org.freedesktop.impl.portal.FileChooser" = [
           "luciole"
           "gtk"

@@ -176,6 +176,7 @@ name = "battlenet"
 "Mod+Alt+t" = "spawn theme"
 "Mod+Alt+Shift+t" = "spawn theme next"
 "Mod+d" = "spawn voxtype record toggle"
+"Alt_R" = { action = "spawn voxtype record start", release = "spawn voxtype record stop", repeat = false }
 "Mod+Shift+b" = "spawn zen-beta"
 "Mod+Shift+Alt+b" = "spawn zen-beta --private-window"
 "Mod+Shift+e" = "spawn luciole"

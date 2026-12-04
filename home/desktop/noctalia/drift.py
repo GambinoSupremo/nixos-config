@@ -8,8 +8,8 @@ import subprocess
 import sys
 import tomllib
 
-# Per-monitor, per-wallpaper and personal keys: noise or private.
-IGNORE = ("lockscreen_widgets.", "wallpaper.", "location.", "weather.")
+# Per-monitor, per-wallpaper, screensaver-managed (idle.toml) and personal keys.
+IGNORE = ("lockscreen_widgets.", "wallpaper.", "location.", "weather.", "idle.behavior.")
 
 
 def flat(d, prefix=""):

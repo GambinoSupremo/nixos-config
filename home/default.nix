@@ -41,6 +41,7 @@
     # gaming/ - game fixes (Steam itself is in nixos/features/gaming.nix)
     ./gaming/battlenet.nix # Battle.net background sign-in, WoW launcher
     ./gaming/deadlock-fov.nix # keeps Deadlock's wide camera after updates
+    ./gaming/game-dnd.nix # auto Do Not Disturb while a fullscreen game is open
     ./gaming/vesktop-mic.nix # mutes Discord's mic during in-game push-to-talk
     ./gaming/steam-colours.nix # Steam's Millennium theme follows the Noctalia colours
 
