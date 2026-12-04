@@ -154,6 +154,19 @@
     ];
   };
 
+  # Upstream passes --ozone-platform-hint=auto, which starts Lunatask hidden on Wayland.
+  xdg.desktopEntries.lunatask = {
+    name = "Lunatask";
+    exec = "lunatask --ozone-platform=x11 %U";
+    icon = "lunatask";
+    comment = "Encrypted to-do list, habit and mood tracker, journaling and notes app";
+    categories = [ "Office" ];
+    mimeType = [ "x-scheme-handler/lunatask" ];
+    settings = {
+      StartupWMClass = "Lunatask";
+    };
+  };
+
   # pCloud adds a second, broken launcher of its own; hide it.
   xdg.dataFile."applications/appimagekit-pcloud.desktop" = {
     force = true;
