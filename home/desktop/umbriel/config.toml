@@ -18,6 +18,7 @@ autostart = [
   "sleep 5 && signal-desktop --password-store=gnome-libsecret",
   "sleep 10 && sone",
   "sleep 5 && obsidian",
+  "sleep 8 && tutanota-desktop -a",
 ]
 
 [appearance]
