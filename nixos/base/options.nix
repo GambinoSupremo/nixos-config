@@ -35,6 +35,7 @@ in
       streaming.enable = lib.mkEnableOption "Sunshine and Steam Remote Play virtual-display streaming";
       tuning.enable = lib.mkEnableOption "zram, ananicy-cpp, and low-priority Nix builds";
       espanso.enable = lib.mkEnableOption "Espanso Wayland text expansion";
+      battlenetAutostart.enable = lib.mkEnableOption "Battle.net background sign-in at login";
     };
   };
 }

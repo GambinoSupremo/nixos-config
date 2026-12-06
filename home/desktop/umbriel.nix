@@ -25,6 +25,8 @@ let
     systemctl --user restart remoteplay-watch.service || true
     ${lib.optionalString (!host.isVM) ''
       systemctl --user restart game-dnd.service vesktop-ptt.service || true
+    ''}
+    ${lib.optionalString (!host.isVM && osConfig.gav.features.battlenetAutostart.enable) ''
       systemctl --user start --no-block battlenet-background.service
     ''}
   '';

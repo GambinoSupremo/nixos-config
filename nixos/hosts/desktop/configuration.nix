@@ -39,6 +39,7 @@
       streaming.enable = true; # Sunshine + Steam Remote Play
       tuning.enable = true; # zram, process priorities, low-priority builds
       espanso.enable = true; # :emoji: text expansion
+      battlenetAutostart.enable = false; # flip to true to sign Battle.net in at login
     };
   };
 

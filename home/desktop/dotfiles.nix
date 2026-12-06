@@ -32,6 +32,8 @@ let
     systemctl --user restart sunshine.service
     ${lib.optionalString (!isVM) ''
       systemctl --user restart game-dnd.service vesktop-ptt.service || true
+    ''}
+    ${lib.optionalString (!isVM && osConfig.gav.features.battlenetAutostart.enable) ''
       systemctl --user start --no-block battlenet-background.service
     ''}
   '';
@@ -47,6 +49,8 @@ let
     ${lib.optionalString (!isVM) ''
       systemctl --user restart game-dnd.service || true
       systemctl --user stop vesktop-ptt.service || true
+    ''}
+    ${lib.optionalString (!isVM && osConfig.gav.features.battlenetAutostart.enable) ''
       systemctl --user start --no-block battlenet-background.service
     ''}
   '';
