@@ -94,9 +94,10 @@ enabled = true
 
 [notification]
 position = "top_center" # under the clock
+layer = "overlay"       # draw above fullscreen games and videos
 history_retention_hours = 1
-# Small pings (screenshots, theme switches, ...) toast but skip the bell history.
-filter_order = [ "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-code", "convert", "theme", "font", "web-apps", "spotify", "sone" ]
+# Small pings skip bell history; chat apps break through Do Not Disturb.
+filter_order = [ "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-code", "convert", "theme", "font", "web-apps", "spotify", "sone", "vesktop", "discord", "signal" ]
 
     [notification.filter.ghostty]
     match = "com.mitchellh.ghostty"
@@ -145,6 +146,30 @@ filter_order = [ "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-
     [notification.filter.sone]
     match = "sone"
     save_history = false
+
+    [notification.filter.vesktop]
+    bypass_dnd = true
+    enabled = true
+    match = "vesktop"
+    play_sound = true
+    save_history = true
+    show_toast = true
+
+    [notification.filter.discord]
+    bypass_dnd = true
+    enabled = true
+    match = "discord"
+    play_sound = true
+    save_history = true
+    show_toast = true
+
+    [notification.filter.signal]
+    bypass_dnd = true
+    enabled = true
+    match = "signal"
+    play_sound = true
+    save_history = true
+    show_toast = true
 
 [osd]
 background_opacity = 0.89999997988343239
