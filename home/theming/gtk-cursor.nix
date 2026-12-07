@@ -16,8 +16,8 @@
     # Sidebar pins for Luciole and Nautilus. Add them here; pinning in the app won't stick.
     gtk3.bookmarks = [
       # Real folders, not smb:// links, so Luciole can delete in them.
-      "file:///mnt/nas/plexmedia NAS"
-      "file:///mnt/nas/personal Personal NAS"
+      "file:///mnt/nas/plexmedia Plex"
+      "file:///mnt/nas/personal Personal"
       "file://${config.home.homeDirectory}/Downloads"
       "file://${config.home.homeDirectory}/Documents"
       "file://${config.home.homeDirectory}/Pictures"
