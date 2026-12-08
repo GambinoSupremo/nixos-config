@@ -223,8 +223,7 @@ in
               start = ["gav/workspaces:workspaces" if x == "workspaces" else x for x in start]
               set_val("bar.default.start", toml_list(start))
           if "cat" not in (start + center + end):
-              anchor = "caffeine" if "caffeine" in center else "clock"
-              idx = center.index(anchor) + 1 if anchor in center else len(center)
+              idx = center.index("clock") + 1 if "clock" in center else len(center)
               center = center[:idx] + ["cat"] + center[idx:]
               set_val("bar.default.center", toml_list(center))
           os.makedirs(os.path.dirname(bar_stamp), exist_ok=True)

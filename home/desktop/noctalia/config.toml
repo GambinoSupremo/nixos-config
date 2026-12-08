@@ -8,8 +8,8 @@ capsule_group = []
 capsule_opacity = 0.75
 capsule_thickness = 0.96
 start = [ "control-center", "gav/workspaces:workspaces" ]
-center = [ "weather", "clock", "caffeine", "cat" ] # equal-width icons keep the clock dead centre
-end = [ "gav/status:dictating", "media", "privacy", "notifications", "tray", "network", "cpu", "gav/status:update", "theme", "volume" ] # volume stays far right
+center = [ "weather", "clock", "cat" ] # equal-width icons keep the clock dead centre
+end = [ "gav/status:dictating", "media", "privacy", "notifications", "tray", "network", "cpu", "gav/status:update", "theme", "caffeine", "volume" ] # volume stays far right
 color = "on_surface"
 font_weight = 400
 margin_edge = 0
@@ -200,6 +200,7 @@ telemetry_enabled = false
 
     [shell.panel]
     clipboard_placement = "attached"
+    control_center_placement = "floating"
     open_near_click_control_center = true
     open_near_click_session = true
     open_near_click_wallpaper = true
