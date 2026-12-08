@@ -282,7 +282,23 @@
     id = "style.theme";
     title = "Theme";
     glyph = "brush";
+    sub = "Dark and light themes";
+  }
+  {
+    id = "style.theme.dark";
+    title = "Dark";
+    glyph = "moon";
+    sub = "Dark themes";
     list = "theme";
+    listArg = "dark";
+  }
+  {
+    id = "style.theme.light";
+    title = "Light";
+    glyph = "sun";
+    sub = "Light themes";
+    list = "theme";
+    listArg = "light";
   }
   {
     id = "style.add";

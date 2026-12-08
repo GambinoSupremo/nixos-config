@@ -62,18 +62,27 @@ toggle() {
   THEME_NOTIFY=1 apply "$t"
 }
 
-# Menu rows: name, subtitle, thumbnail. Current mode first.
+# Menu rows: name, subtitle, thumbnail. Optional mode filter (dark|light).
 rows() {
-  local cur m name mode dir sub thumb t
+  local filter="${1:-}" cur m name mode dir sub thumb t
   cur=$(current)
   m=$(mode_of "$cur")
   {
-    awk -F'|' -v m="$m" '$2 == m' <<<"$themes"
-    awk -F'|' -v m="$m" '$2 != m' <<<"$themes"
+    if [ -n "$filter" ]; then
+      awk -F'|' -v m="$filter" '$2 == m' <<<"$themes"
+    else
+      awk -F'|' -v m="$m" '$2 == m' <<<"$themes"
+      awk -F'|' -v m="$m" '$2 != m' <<<"$themes"
+    fi
   } |
     while IFS='|' read -r name mode _ _ dir; do
-      sub=${mode^}
-      [ "$name" = "$cur" ] && sub="$sub · current"
+      if [ -n "$filter" ]; then
+        sub=""
+        [ "$name" = "$cur" ] && sub="Current"
+      else
+        sub=${mode^}
+        [ "$name" = "$cur" ] && sub="$sub · current"
+      fi
       thumb=""
       for t in "$added_thumbs/${dir##*/}.png" "$thumbs/${dir##*/}.png"; do
         [ -e "$t" ] && thumb=$t && break
@@ -88,7 +97,7 @@ case "${1:-}" in
     exit
     ;;
   rows)
-    rows
+    rows "${2:-}"
     exit
     ;;
   current)

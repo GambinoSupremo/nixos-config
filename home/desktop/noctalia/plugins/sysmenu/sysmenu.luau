@@ -7,7 +7,7 @@ local hidden = {} -- ids whose `when` test fails right now
 local hasWhen = false
 local states = {} -- toggle id -> "On"/"Off" subtitle
 local hasState = false
-local lists = {} -- cmd -> rows from `<cmd> rows`
+local lists = {} -- id -> rows from `<cmd> rows`
 local last = ""
 
 local function index(list)
@@ -43,18 +43,22 @@ local function entryRow(e, subtitle)
   return row
 end
 
+local function listRow(e, r, subtitle)
+  local row = { id = "list\t" .. e.list .. "\t" .. r.name, title = r.name, subtitle = subtitle or r.sub, glyph = e.glyph }
+  if r.icon ~= "" then
+    row.icon = r.icon
+  end
+  return row
+end
+
 local function render(text)
   last = text
   local out = {}
   local head, rest = string.match(text, "^(%S+)%s(.*)$")
   local e = head and byId[head]
   if e and e.list then
-    for _, r in ipairs(lists[e.list] or {}) do
-      local row = { id = "list\t" .. e.list .. "\t" .. r.name, title = r.name, subtitle = r.sub, glyph = e.glyph }
-      if r.icon ~= "" then
-        row.icon = r.icon
-      end
-      add(out, rest, row)
+    for _, r in ipairs(lists[e.id] or {}) do
+      add(out, rest, listRow(e, r))
     end
     launcher.setResults(text, out)
     return
@@ -62,6 +66,17 @@ local function render(text)
     for _, c in ipairs(children[e.id] or {}) do
       if not hidden[c.id] then
         add(out, rest, entryRow(c))
+      end
+    end
+    -- Typing inside a section also searches its list buckets (e.g. Dark/Light themes).
+    if rest ~= "" then
+      for _, c in ipairs(children[e.id] or {}) do
+        if c.list and not hidden[c.id] then
+          for _, r in ipairs(lists[c.id] or {}) do
+            local sub = r.sub and (c.title .. " · " .. r.sub) or c.title
+            add(out, rest, listRow(c, r, sub))
+          end
+        end
       end
     end
     launcher.setResults(text, out)
@@ -97,8 +112,12 @@ local function loadMenu()
   end)
 end
 
-local function loadList(cmd)
-  noctalia.runAsync({ cmd, "rows" }, function(res)
+local function loadList(e)
+  local argv = { e.list, "rows" }
+  if e.listArg then
+    table.insert(argv, e.listArg)
+  end
+  noctalia.runAsync(argv, function(res)
     if res.exitCode ~= 0 then
       return
     end
@@ -109,7 +128,7 @@ local function loadList(cmd)
         table.insert(rows, { name = name, sub = sub ~= "" and sub or nil, icon = icon })
       end
     end
-    lists[cmd] = rows
+    lists[e.id] = rows
     render(last)
   end)
 end
@@ -162,9 +181,15 @@ function onQuery(text)
   render(text)
   local head = string.match(text, "^(%S+)%s")
   local e = head and byId[head]
-  -- Refresh a list on the way in (so "Current" is right), or if it never loaded.
-  if e and e.list and (text == head .. " " or not lists[e.list]) then
-    loadList(e.list)
+  -- Refresh a list (or a section's child lists) on the way in, or if never loaded.
+  if e and e.list and (text == head .. " " or not lists[e.id]) then
+    loadList(e)
+  elseif e and e.menu then
+    for _, c in ipairs(children[e.id] or {}) do
+      if c.list and (text == head .. " " or not lists[c.id]) then
+        loadList(c)
+      end
+    end
   end
   if hasWhen then
     loadHidden()

@@ -170,6 +170,10 @@ in
             type = lib.types.nullOr lib.types.str;
             default = null;
           };
+          listArg = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+          };
           when = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
@@ -210,6 +214,7 @@ in
             glyph
             sub
             list
+            listArg
             ;
           parent = parentOf e.id;
           menu = isMenu e;
