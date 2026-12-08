@@ -30,6 +30,7 @@ let
       pkgs.jq
       pkgs.procps
       pkgs.swayidle
+      pkgs.util-linux
     ]
     ++ lib.optional osConfig.gav.sessions.umbriel osConfig.programs.umbriel.package;
     text = ''
@@ -40,25 +41,40 @@ let
       gaming() {
         pgrep -f 'SteamLaunc[h] AppId=' >/dev/null && return 0
         if hypr; then
-          hyprctl clients -j | jq -e 'any(.[]; .fullscreen >= 2 and .class != "screensaver")' >/dev/null && return 0
+          hyprctl clients -j | jq -e 'any(.[]; .fullscreen >= 2 and ((.class // "") | startswith("com.ghostty.screensaver") | not))' >/dev/null && return 0
         elif umbriel_up; then
-          umbriel windows --json | jq -e 'any(.[]; .fullscreen == true and .app_id != "screensaver")' >/dev/null && return 0
+          umbriel windows --json | jq -e 'any(.[]; .fullscreen == true and ((.app_id // "") | startswith("com.ghostty.screensaver") | not))' >/dev/null && return 0
         fi
         return 1
       }
 
       start() {
-        hypr || exit 0
-        pgrep -f 'ghostty .*--class=screensaver' >/dev/null && exit 0
-        hyprctl monitors -j | jq -r '.[] | select(.disabled | not) | .name' | while read -r m; do
-          hyprctl dispatch "hl.dsp.exec_cmd(\"ghostty --gtk-single-instance=false --class=screensaver --background=000000 --background-opacity=1 --font-size=28 --confirm-close-surface=false -e ${loop}\", { monitor = \"$m\", fullscreen = true })" >/dev/null
-        done
+        pgrep -f 'ghostty .*--class=com\.ghostty\.screensaver' >/dev/null && exit 0
+        if hypr; then
+          hyprctl monitors -j | jq -r '.[] | select(.disabled | not) | .name' | while read -r m; do
+            hyprctl dispatch "hl.dsp.exec_cmd(\"ghostty --gtk-single-instance=false --class=com.ghostty.screensaver --background=000000 --background-opacity=1 --font-size=28 --confirm-close-surface=false -e ${loop}\", { monitor = \"$m\", fullscreen = true })" >/dev/null
+          done
+        elif umbriel_up; then
+          umbriel outputs --json | jq -r '.[] | select(.powered) | .description' | while IFS= read -r desc; do
+            case "$desc" in
+              *"Dell AW3423DW"*) cls=com.ghostty.screensaver.alienware ;;
+              *"PHL 278E1"*) cls=com.ghostty.screensaver.philips ;;
+              *) cls=com.ghostty.screensaver ;;
+            esac
+            setsid ghostty --gtk-single-instance=false --class="$cls" \
+              --background=000000 --background-opacity=1 --font-size=28 \
+              --confirm-close-surface=false -e ${loop} </dev/null >/dev/null 2>&1 &
+          done
+          umbriel msg cursor-hide >/dev/null 2>&1 || true
+        else
+          exit 0
+        fi
         # Any key or mouse movement ends it, whoever started it.
-        setsid swayidle timeout 2 true resume "$0 stop" >/dev/null 2>&1 &
+        setsid swayidle timeout 2 true resume "$0 stop" </dev/null >/dev/null 2>&1 &
       }
 
       stop() {
-        pkill -f 'ghostty .*--class=screensaver' || true
+        pkill -f 'ghostty .*--class=com\.ghostty\.screensaver' || true
         pkill -f 'swayidle timeout 2 true resume .*screensaver stop' || true
       }
 

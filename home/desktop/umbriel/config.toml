@@ -358,3 +358,20 @@ default_pinned = true
 default_floating_size_px = { width = 320, height = 180 }
 default_position = { anchor = "bottom_right", x = 24, y = 24 }
 default_focused = false
+
+# Screensaver: fullscreen solid black on each monitor, no blur/shadow/border.
+[[window_rule]]
+match.app_id = '^com\.ghostty\.screensaver(\..+)?$'
+default_fullscreen = true
+opacity = 1.0
+blur = false
+shadow = false
+border_width = 0
+
+[[window_rule]]
+match.app_id = '^com\.ghostty\.screensaver\.alienware$'
+default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+
+[[window_rule]]
+match.app_id = '^com\.ghostty\.screensaver\.philips$'
+default_output = "Philips Consumer Electronics Company PHL 278E1 0x0000065F"
