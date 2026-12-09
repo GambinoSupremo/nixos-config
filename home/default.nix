@@ -31,6 +31,7 @@
     ./apps/programs.nix # what opens what, OBS, screenshots
     ./apps/spotify.nix # Spotify with Noctalia's colors
     ./apps/luciole.nix # Luciole file manager
+    ./apps/herdr.nix # Herdr terminal workspace with Don Layout
 
     # terminal/ - shell, git, editor
     ./terminal/shell.nix # fish, aliases, apply/update commands (nixos-sync.sh)

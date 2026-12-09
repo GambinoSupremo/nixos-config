@@ -85,6 +85,11 @@ in
           output_path = "~/.config/tmux/themes/noctalia.conf";
           post_hook = "tmux source-file -q ~/.config/tmux/themes/noctalia.conf 2>/dev/null || true";
         };
+        herdr = {
+          input_path = "~/.config/noctalia/templates/herdr.json";
+          output_path = "~/.config/herdr-app/themes/noctalia.json";
+          post_hook = "";
+        };
       };
       type = lib.types.attrsOf (
         lib.types.submodule {
@@ -229,6 +234,7 @@ in
           os.makedirs(os.path.dirname(bar_stamp), exist_ok=True)
           open(bar_stamp, "w").close()
 
+      changed_templates = False
       for key, field in [
           ("theme.templates.builtin_ids", "builtinTemplates"),
           ("theme.templates.community_ids", "communityTemplates"),
@@ -236,6 +242,7 @@ in
           cur = get_toml(key)
           if cur is not None and sorted(cur) != sorted(want[field]):
               set_val(key, toml_list(want[field]))
+              changed_templates = True
 
       cur_user = get_toml("theme.templates.user") or {}
       for name, tpl in want["userTemplates"].items():
@@ -243,10 +250,16 @@ in
           cur_out = existing.get("output_path") if isinstance(existing, dict) else None
           if not isinstance(existing, dict) or existing.get("input_path") != tpl["input_path"]:
               set_val(f"theme.templates.user.{name}.input_path", toml_str(tpl["input_path"]))
+              changed_templates = True
           if cur_out != [tpl["output_path"]]:
               set_val(f"theme.templates.user.{name}.output_path", toml_list([tpl["output_path"]]))
+              changed_templates = True
           if not isinstance(existing, dict) or existing.get("post_hook", "") != tpl["post_hook"]:
               set_val(f"theme.templates.user.{name}.post_hook", toml_str(tpl["post_hook"]))
+              changed_templates = True
+
+      if changed_templates:
+          subprocess.run([noctalia, "msg", "templates-apply"], check=False, stdout=subprocess.DEVNULL)
       PY
             fi
     '';
