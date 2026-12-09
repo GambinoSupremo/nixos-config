@@ -14,9 +14,7 @@ autostart = [
   "@BOOTSTRAP@",
   "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
   "wl-paste --watch cliphist store",
-  "sleep 5 && mullvad-exclude vesktop",
-  "sleep 5 && signal-desktop --password-store=gnome-libsecret",
-  "sleep 10 && sone",
+  "@COMMS_AUTOSTART@",
   "sleep 5 && obsidian",
   "sleep 8 && tutanota-desktop -a",
 ]
@@ -111,6 +109,7 @@ preserve_split = true
 
 [layout.master]
 new_becomes_master = false
+new_on_top = false
 default_width_fraction = 0.5
 
 [layout.scrolling]
