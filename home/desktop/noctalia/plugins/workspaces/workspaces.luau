@@ -20,9 +20,9 @@ end
 local function switchWorkspace(w)
   if comp == "umbriel" then
     if w.output and w.output ~= "" then
-      noctalia.runAsync({ "umbriel", "msg", "workspace-switch", w.target, "--output", w.output })
+      noctalia.runAsync({ "umbriel", "msg", "workspace-switch", "--index", w.target, "--output", w.output })
     else
-      noctalia.runAsync({ "umbriel", "msg", "workspace-switch", w.target })
+      noctalia.runAsync({ "umbriel", "msg", "workspace-switch", "--index", w.target })
     end
   elseif comp == "hyprland" then
     noctalia.runAsync({ "hyprctl", "dispatch", "workspace", w.target })
@@ -45,7 +45,7 @@ local function renderBar()
       child = ui.label({
         text = ws.label,
         fontSize = 12,
-        fontWeight = ws.occupied and "medium" or "regular",
+        fontWeight = ws.occupied and "medium" or nil,
         color = ws.urgent and "error" or (ws.occupied and "on_surface" or "on_surface_variant"),
       })
     end
