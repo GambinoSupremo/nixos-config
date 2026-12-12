@@ -38,7 +38,7 @@ let
     ''}
   '';
 
-  hyprSessionBootstrap = pkgs.writeShellScript "hypr-session-bootstrap" ''
+  hyprSessionBootstrap = pkgs.writeShellScriptBin "hypr-session-bootstrap" ''
     systemctl --user unset-environment UMBRIEL_SOCKET MANGO_INSTANCE_SIGNATURE
     systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE
     dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE
@@ -116,14 +116,7 @@ let
       fi
     ''}
 
-    # Hyprland: add the fallback config and use the session start script.
     cp ${hyprFallbackConf} $out/hypr/hyprland.conf
-    mustSed $out/hypr/autostart.lua \
-      'hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")' \
-      's|hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")|hl.exec_cmd("${hyprSessionBootstrap}")|'
-    mustSed $out/hypr/autostart.lua \
-      'hl.exec_cmd("systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")' \
-      '/hl.exec_cmd("systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")/d'
 
     # Files Noctalia rewrites (noctalia.nix copies them in instead).
     ${lib.optionalString sessions.niri "rm $out/niri/noctalia.kdl"}
@@ -148,6 +141,8 @@ let
   };
 in
 {
+  home.packages = [ hyprSessionBootstrap ];
+
   xdg.configFile = {
     # --- Into ~/.config ---
     "hypr" = deploy "hypr";
