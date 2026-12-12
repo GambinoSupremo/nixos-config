@@ -3,11 +3,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1796427874,
-        "narHash": "sha256-+VxHbfgCnRQPQcC5JgtVIRxoZTYuID7hYSiLhPwre5E=",
+        "lastModified": 1797038838,
+        "narHash": "sha256-f7u7p4QuJDCviRlInIfzNY8vULD6fzToPTD8UsXwGJ4=",
         "owner": "GambinoSupremo",
         "repo": "dotfiles",
-        "rev": "a555a8cdd3ca0d32084202b153929daef4110111",
+        "rev": "5555dd389802df5d27913da253866053d38725c1",
         "type": "github"
       },
       "original": {
