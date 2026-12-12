@@ -6,6 +6,12 @@
     sub = "btop, lazygit, dua, wiremix, calc, speed test";
   }
   {
+    id = "tools.health";
+    title = "System health";
+    glyph = "activity";
+    run = "term health";
+  }
+  {
     id = "tools.btop";
     title = "System monitor (btop)";
     glyph = "cpu";

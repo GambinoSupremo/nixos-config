@@ -75,6 +75,16 @@ let
 in
 {
   home.packages = [
+    (pkgs.writeShellApplication {
+      name = "health";
+      runtimeInputs = with pkgs; [
+        coreutils
+        findutils
+        gawk
+        systemd
+      ];
+      text = builtins.readFile ./health.sh;
+    })
     pkgs.krabby # the Pokémon in the greeting
     pkgs.ouch # compress / decompress any archive type
     iso2usb

@@ -57,7 +57,7 @@ live() {
 build_system() {
   local target_host="${1:-$host}" dotfiles_dir="${2:-}" private_dir="${3:-}"
   local attr="$flake_dir#nixosConfigurations.$target_host.config.system.build.toplevel"
-  local blog out pid rc=0 start=$SECONDS i=0 total started cur status
+  local blog out pid rc=0 start=$SECONDS i=0 total="" started=0 cur="" status="Evaluating" line progress_fd
   local -a frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
   local -a cmd=(nix build --no-link --print-out-paths --log-format raw)
   if [[ -n "$dotfiles_dir" ]]; then
@@ -69,22 +69,28 @@ build_system() {
   blog=$(mktemp) out=$(mktemp)
   "${cmd[@]}" >"$out" 2>"$blog" &
   pid=$!
+  exec {progress_fd}<"$blog"
   while kill -0 "$pid" 2>/dev/null; do
     if [[ -t 1 ]]; then
-      total=$(sed -nE 's/^these ([0-9]+) derivations will be built:$/\1/p; s/^this derivation will be built:$/1/p' "$blog" | tail -1)
-      started=$(sed -n "/^building '/p" "$blog" | wc -l)
-      cur=$(sed -nE "s|^building '/nix/store/[a-z0-9]{32}-(.*)\.drv'.*|\1|p" "$blog" | tail -1)
-      if [[ -n "$cur" ]]; then
-        status="Building $started/${total:-?}  ${cur:0:40}"
-      elif [[ -n "$(sed -n "/^copying path /{p;q}" "$blog")" ]]; then
-        status="Downloading"
-      else
-        status="Evaluating"
-      fi
+      # Keep the read position between frames. Nix can append while the spinner runs.
+      while IFS= read -r -u "$progress_fd" line; do
+        case "$line" in
+          "these "*" derivations will be built:"*) total=${line#these }; total=${total%% *} ;;
+          "this derivation will be built:"*) total=1 ;;
+          "building '"*)
+            started=$((started + 1))
+            cur=${line#*/nix/store/*-}
+            cur=${cur%.drv*}
+            status="Building $started/${total:-?}  ${cur:0:40}"
+            ;;
+          "copying path "*) [[ -n $cur ]] || status="Downloading" ;;
+        esac
+      done
       printf '\r\e[K%s %s  %s%ss%s' "${frames[i++ % 10]}" "$status" "$bold" "$((SECONDS - start))" "$reset"
     fi
     sleep 0.15
   done
+  exec {progress_fd}<&-
   wait "$pid" || rc=$?
   [[ ! -t 1 ]] || printf '\r\e[K'
   { printf '$'; printf ' %q' "${cmd[@]}"; printf '\n'; cat "$blog"; } >>"$log"
