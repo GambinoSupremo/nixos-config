@@ -3,11 +3,12 @@
     id = "tools";
     title = "Tools";
     glyph = "tools";
-    sub = "btop, lazygit, dua, wiremix, calc, speed test";
+    sub = "System health, disk usage, audio and utilities";
   }
   {
     id = "tools.health";
     title = "System health";
+    sub = "Desktop, gaming and backup status";
     glyph = "activity";
     run = "term health";
   }

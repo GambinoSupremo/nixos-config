@@ -66,8 +66,8 @@ mangoclose = [0.08, 0.92, 0.0, 1.0]
 
 [animation.windows_in]
 style = "zoom"
-scale = 0.4
-duration_ms = 400
+scale = 0.88
+duration_ms = 190
 curve = "mango"
 
 [animation.windows_out]
@@ -76,15 +76,15 @@ duration_ms = 100
 curve = "mangoclose"
 
 [animation.windows_move]
-duration_ms = 500
+duration_ms = 200
 curve = "mango"
 
 [animation.windows_resize]
-duration_ms = 500
+duration_ms = 200
 curve = "mango"
 
 [animation.workspaces]
-duration_ms = 350
+duration_ms = 180
 curve = "mango"
 
 [animation.border]

@@ -29,6 +29,9 @@ local function add(out, filter, row)
     return
   end
   local sc = noctalia.fuzzyScore(filter, row.title)
+  if not sc and row.subtitle then
+    sc = noctalia.fuzzyScore(filter, row.subtitle)
+  end
   if sc then
     row.score = sc
     table.insert(out, row)
@@ -102,16 +105,6 @@ local function render(text)
   launcher.setResults(text, out)
 end
 
-local function loadMenu()
-  noctalia.readFileAsync(noctalia.expandPath("~/.config/sysmenu/menu.json"), function(contents)
-    local ok, list = pcall(noctalia.json.decode, contents or "")
-    if ok and type(list) == "table" then
-      index(list)
-      render(last)
-    end
-  end)
-end
-
 local function loadList(e)
   local argv = { e.list, "rows" }
   if e.listArg then
@@ -172,6 +165,18 @@ local function loadStates()
   end)
 end
 
+local function loadMenu()
+  noctalia.readFileAsync(noctalia.expandPath("~/.config/sysmenu/menu.json"), function(contents)
+    local ok, list = pcall(noctalia.json.decode, contents or "")
+    if ok and type(list) == "table" then
+      index(list)
+      if hasWhen then loadHidden() end
+      if hasState then loadStates() end
+      render(last)
+    end
+  end)
+end
+
 pcall(loadMenu)
 
 function onQuery(text)
@@ -191,12 +196,10 @@ function onQuery(text)
       end
     end
   end
-  if hasWhen then
-    loadHidden()
-  end
-  -- States: on opening the menu or a section, not on every keystroke.
-  if hasState and (text == "" or (e and text == head .. " ")) then
-    loadStates()
+  -- Refresh when entering a section. Filtering already loaded rows stays local.
+  if e and text == head .. " " then
+    if hasWhen then loadHidden() end
+    if hasState then loadStates() end
   end
 end
 

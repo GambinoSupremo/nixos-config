@@ -2,6 +2,17 @@
 let
   bindings = (builtins.fromTOML (builtins.readFile ./config.toml)).keybinds;
   names = {
+    "spawn noctalia msg panel-toggle control-center audio" = "Audio controls";
+    "spawn noctalia msg panel-toggle launcher" = "App launcher";
+    "spawn noctalia msg panel-toggle clipboard" = "Clipboard history";
+    "spawn noctalia msg panel-toggle wallpaper" = "Wallpaper picker";
+    "spawn noctalia msg screenshot-region" = "Screenshot region";
+    "spawn noctalia msg panel-toggle session" = "Power menu";
+    "spawn vesktop-mic toggle" = "Mute Discord microphone";
+    "spawn mullvad-exclude vesktop" = "Discord (Vesktop)";
+    "spawn theme" = "Choose theme";
+    "spawn theme next" = "Next theme";
+    "spawn zeditor" = "Zed editor";
     "spawn ghostty" = "Terminal";
     "spawn sysmenu" = "System menu";
     "spawn sysmenu capture" = "Screenshots and recording";
@@ -23,7 +34,7 @@ let
       else
         lib.last (lib.splitString " " action)
     else
-      names.${action} or (lib.removePrefix "spawn " action);
+      names.${action} or (lib.replaceStrings [ "-" ] [ " " ] (lib.removePrefix "spawn " action));
   row =
     key: binding:
     let
