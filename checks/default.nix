@@ -18,16 +18,21 @@ let
   '';
 in
 {
+  session-start = import ./session-start.nix { inherit pkgs; };
   desktop =
     pkgs.runCommand "check-desktop"
       {
         nativeBuildInputs = [
           pkgs.python3
           pkgs.lua5_4
+          pkgs.jq
+          pkgs.gawk
         ];
       }
       ''
         python3 ${./desktop.py} ${../.} ${dotfiles}/hypr
+        lua ${./menu.lua} ${../home/desktop/noctalia/plugins/sysmenu/sysmenu.luau}
+        bash ${./backup.sh} ${../home/terminal/health.sh}
         for source in ${dotfiles}/hypr/*.lua; do
           luac -p "$source"
         done
