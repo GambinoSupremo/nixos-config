@@ -7,12 +7,11 @@ let
     done
     exec ${pkgs.sone}/bin/sone "$@"
   '';
-  soneFreshMixes = pkgs.symlinkJoin {
-    name = "sone-fresh-mixes";
-    paths = [
-      soneLauncher
-      pkgs.sone
-    ];
-  };
 in
-soneFreshMixes
+pkgs.symlinkJoin {
+  name = "sone-fresh-mixes";
+  paths = [
+    soneLauncher
+    pkgs.sone
+  ];
+}
