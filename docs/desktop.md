@@ -14,7 +14,12 @@ Display identities feed both active desktops. Nix fills the Umbriel templates
 and generates Hyprland's `displays.lua`. Resolution, scaling and placement
 remain native to each desktop. Check both when replacing a monitor.
 
-Use Super+Shift+/ to see shortcuts. Keep shared launches in sync. The check
+Use Super+Shift+/ to see the built-in shortcuts. On Umbriel, open
+Super+Shift+Space → Learn → Find a shortcut to search the public configuration
+by key or action. In Ghostty, `keybinds list` prints the same list.
+Private shortcuts and temporary overrides are outside this list.
+
+Keep shared launches in sync. The check
 in `checks/desktop.py` compares selected literal commands. Window actions,
 generated shortcuts and private bindings still need a manual comparison.
 The keyboard remapper handles Super with Z, X, C or V before the desktop.

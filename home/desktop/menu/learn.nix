@@ -12,6 +12,13 @@
     run = "keybinds";
   }
   {
+    id = "learn.shortcuts";
+    title = "Find a shortcut";
+    glyph = "search";
+    when = "in_umbriel";
+    run = "settle; keybinds search";
+  }
+  {
     id = "learn.umbriel";
     when = "in_umbriel";
     title = "Umbriel docs";

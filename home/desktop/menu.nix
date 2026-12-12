@@ -1,6 +1,3 @@
-# Two launcher menus: sysmenu (capture, tools, toggles, style, setup, power)
-# and keybinds (searchable list of my shortcuts). The keys are set in the dotfiles.
-# The System menu's rows live in menu-entries.nix.
 {
   config,
   lib,
@@ -22,6 +19,9 @@ let
     ;;
   '';
 
+  shortcutList = pkgs.writeText "umbriel-shortcuts" (
+    import ./umbriel/shortcut-list.nix { inherit lib; }
+  );
   keybinds = pkgs.writeShellApplication {
     name = "keybinds";
     runtimeInputs = [ pkgs.jq ];
@@ -41,8 +41,13 @@ let
           sed -n 's/^bind=\([^,]*\),\([^,]*\),\(.*\)$/\3  ·  \1 + \2/p' "$HOME/.config/mango/bind.conf" | sed 's/,$//'
         fi
       }
-      # Umbriel has its own cheatsheet.
-      if [ -n "''${UMBRIEL_SOCKET:-}" ]; then exec umbriel msg cheatsheet-toggle; fi
+      if [ -n "''${UMBRIEL_SOCKET:-}" ]; then
+        case "''${1:-}" in
+          list) exec cat ${shortcutList} ;;
+          search) noctalia dmenu -p "Find shortcut" < ${shortcutList} >/dev/null || true; exit 0 ;;
+          *) exec umbriel msg cheatsheet-toggle ;;
+        esac
+      fi
       list | noctalia dmenu -p "Keybindings" >/dev/null || true
     '';
   };

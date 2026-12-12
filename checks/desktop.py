@@ -24,15 +24,25 @@ def shortcut(keys):
 
 
 # Only compare literal launches. Window actions use desktop-specific APIs.
-actions = {shortcut(k): v for k, v in bindings.items()}
+actions = {}
+for keys, action in bindings.items():
+    key = shortcut(keys)
+    if key in actions:
+        raise ValueError(f"Duplicate Umbriel shortcut: {keys}")
+    actions[key] = action
 lua = (hypr / "bind.lua").read_text().replace('mod .. "', '"SUPER')
-launches = re.findall(r'hl\.bind\("([^"]+)",\s*hl\.dsp\.exec_cmd\("([^"]+)"\)', lua)
+launches = re.findall(r'^ *hl\.bind\("([^"]+)",\s*hl\.dsp\.exec_cmd\("([^"]+)"\)', lua, re.MULTILINE)
 shared = {
     "ghostty", "sysmenu", "sysmenu style", "sysmenu capture", "theme", "theme next",
     "remind", "zen-beta", "zen-beta --private-window", "luciole", "zeditor",
     "philips-input", "mullvad-exclude vesktop", "voxtype record toggle",
     "noctalia msg panel-toggle launcher", "noctalia msg screenshot-region",
     "noctalia msg panel-toggle control-center audio",
+    "noctalia msg panel-toggle session", "noctalia msg panel-open launcher /emo",
+    "noctalia msg panel-toggle omerfuyar/overview:center",
+    "noctalia msg panel-toggle wallpaper", "noctalia msg panel-toggle clipboard",
+    "noctalia msg notification-invoke-latest", "noctalia msg notification-clear-active",
+    "systemctl --user restart noctalia.service",
 }
 seen = set()
 for keys, command in launches:
