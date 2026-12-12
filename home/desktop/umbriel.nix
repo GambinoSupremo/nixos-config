@@ -1,4 +1,4 @@
-# Umbriel: a spare session next to Hyprland, set up to match it (gav.sessions.umbriel).
+# Umbriel: daily session, set up to match it (gav.sessions.umbriel).
 {
   lib,
   pkgs,

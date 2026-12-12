@@ -1,15 +1,14 @@
 # nixos-config
 
-My NixOS flake for a Hyprland gaming desktop, with dotfiles pulled in from a
-separate repo and patched for NixOS at build time.
+My NixOS gaming desktop uses Umbriel daily and keeps Hyprland as the login default.
 
 ## Highlights
 
-- **Dotfiles as a pinned input.** The [dotfiles](https://github.com/GambinoSupremo/dotfiles)
-  repo is a GitHub flake input; `home/desktop/dotfiles.nix` deploys and patches it, and
-  a patch whose source line changes fails the build instead of silently missing.
-- **Hyprland with Noctalia.** Noctalia v5 is the bar, shell and greeter (on
-  greetd). Mango and Niri are kept as one-flag alternative sessions.
+- **Dotfiles as a pinned input.** [Dotfiles](https://github.com/GambinoSupremo/dotfiles)
+  supplies Hyprland and Ghostty settings. `home/desktop/dotfiles.nix` installs
+  the Hyprland startup command. Umbriel settings live in `home/desktop/umbriel/`.
+- **Noctalia** provides the bar, shell and greeter on greetd.
+  Mango and Niri are optional sessions, currently disabled.
 - **Gaming on AMD.** Steam, gamescope and gamemode on an RX 9070 XT, a QD-OLED
   ultrawide, and a `novpn` wrapper so games can skip Mullvad.
 - **Game streaming.** Sunshine streams to Moonlight through a virtual display
