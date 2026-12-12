@@ -31,27 +31,9 @@ let
         ;
     }
   );
-  # A stream.toml left by a crashed stream would pin games to SUNSHINE.
-  bootstrap = pkgs.writeShellScript "umbriel-session-bootstrap" ''
-    systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE MANGO_INSTANCE_SIGNATURE
-    systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE UMBRIEL_SOCKET
-    dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
-    if [ -e "$HOME/.config/umbriel/stream.toml" ]; then
-      rm -f "$HOME/.config/umbriel/stream.toml"
-      ${umbriel} msg config-reload
-    fi
-    systemctl --user reset-failed
-    systemctl --user restart noctalia.service
-    systemctl --user restart sunshine.service || true
-    # Remote Play's display prep needs the Umbriel env too.
-    systemctl --user restart remoteplay-watch.service || true
-    ${lib.optionalString (!host.isVM) ''
-      systemctl --user restart game-dnd.service vesktop-ptt.service || true
-    ''}
-    ${lib.optionalString (!host.isVM && osConfig.gav.features.battlenetAutostart.enable) ''
-      systemctl --user start --no-block battlenet-background.service
-    ''}
-  '';
+  startup = import ./session-start.nix { inherit lib host osConfig; };
+  bootstrap = pkgs.writeShellScript "umbriel-session-bootstrap" (startup "umbriel");
+
   # summon <app_id regex> <command...>: focus the open window, else launch.
   summon = pkgs.writeShellScript "umbriel-summon" ''
     id=$(${umbriel} windows --json | ${jq} -r --arg a "$1" 'first(.[] | select(.app_id | test($a)) | .id) // empty')

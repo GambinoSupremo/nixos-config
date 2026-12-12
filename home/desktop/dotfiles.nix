@@ -10,7 +10,6 @@
 }:
 
 let
-  inherit (host) isVM;
   sessions = osConfig.gav.sessions; # which desktops are on (nixos/base/desktop.nix)
   monitors = osConfig.gav.monitors;
   configDirs = [
@@ -20,40 +19,9 @@ let
   ++ lib.optional sessions.mango "mango"
   ++ lib.optional sessions.niri "niri";
 
-  # --- Session start scripts ---
-  # Hand the display settings to systemd, then restart what depends on them.
-  mangoSessionBootstrap = pkgs.writeShellScript "mango-session-bootstrap" ''
-    systemctl --user unset-environment HYPRLAND_INSTANCE_SIGNATURE UMBRIEL_SOCKET
-    systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE MANGO_INSTANCE_SIGNATURE
-    dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP MANGO_INSTANCE_SIGNATURE
-    systemctl --user reset-failed
-    systemctl --user restart noctalia.service
-    # Sunshine needs the compositor env for wlr screen capture.
-    systemctl --user restart sunshine.service
-    ${lib.optionalString (!isVM) ''
-      systemctl --user restart game-dnd.service vesktop-ptt.service || true
-    ''}
-    ${lib.optionalString (!isVM && osConfig.gav.features.battlenetAutostart.enable) ''
-      systemctl --user start --no-block battlenet-background.service
-    ''}
-  '';
-
-  hyprSessionBootstrap = pkgs.writeShellScriptBin "hypr-session-bootstrap" ''
-    systemctl --user unset-environment UMBRIEL_SOCKET MANGO_INSTANCE_SIGNATURE
-    systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE
-    dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE
-    systemctl --user reset-failed
-    systemctl --user restart noctalia.service
-    # Sunshine needs the compositor env for wlr screen capture.
-    systemctl --user restart sunshine.service
-    ${lib.optionalString (!isVM) ''
-      systemctl --user restart game-dnd.service || true
-      systemctl --user stop vesktop-ptt.service || true
-    ''}
-    ${lib.optionalString (!isVM && osConfig.gav.features.battlenetAutostart.enable) ''
-      systemctl --user start --no-block battlenet-background.service
-    ''}
-  '';
+  startup = import ./session-start.nix { inherit lib host osConfig; };
+  mangoSessionBootstrap = pkgs.writeShellScript "mango-session-bootstrap" (startup "mango");
+  hyprSessionBootstrap = pkgs.writeShellScriptBin "hypr-session-bootstrap" (startup "hyprland");
 
   # --- Hyprland fallback ---
   # Bare-bones hyprland.conf, only used if hyprland.lua fails to load.
