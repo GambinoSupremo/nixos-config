@@ -96,9 +96,6 @@ in
     godot
     pixelorama
 
-    # --- Gaming ---
-    protonplus
-
     # Mullvad comes from its service (networking.nix). Don't add pkgs.mullvad:
     # it's an older build and would replace the mullvad command.
   ];
