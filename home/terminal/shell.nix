@@ -3,6 +3,7 @@
   pkgs,
   host,
   inputs,
+  osConfig,
   ...
 }:
 
@@ -79,10 +80,12 @@ in
       name = "health";
       runtimeInputs = with pkgs; [
         coreutils
-        findutils
+        jq
         gawk
         systemd
       ];
+      runtimeEnv.GAV_PROTON =
+        if osConfig.gav.features.gaming.enable then pkgs.proton-ge-bin.version else "Gaming disabled";
       text = builtins.readFile ./health.sh;
     })
     pkgs.krabby # the Pokémon in the greeting

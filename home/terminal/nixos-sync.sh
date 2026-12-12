@@ -221,8 +221,11 @@ after_switch() {
     ok "No reboot needed"
   fi
   local sys usr
-  sys=$(systemctl --failed --no-legend --plain || true)
-  usr=$(systemctl --user --failed --no-legend --plain || true)
+  if ! sys=$(systemctl --failed --no-legend --plain) ||
+     ! usr=$(systemctl --user --failed --no-legend --plain); then
+    warn "Service check unavailable. Run health when the desktop is ready."
+    return 0
+  fi
   if [[ -z "$sys$usr" ]]; then
     ok "No failed units"
   else

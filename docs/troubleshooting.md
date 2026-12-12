@@ -1,7 +1,10 @@
 # Troubleshooting
 
-Start with `health` in Ghostty. This reads the current session and the most
-recent backup result available to the service manager. It does not test a restore.
+Run `health` or `health full` in Ghostty for an overview. Use `health desktop`,
+`health gaming` or `health backup` for one section. System menu → Tools →
+System health opens the same report. Backup history comes from the user
+journal across boots. It warns after 36 hours without a recorded success.
+A missing journal entry is inconclusive. See [recovery](recovery.md) to test a restore.
 
 | Problem | Read-only check in Ghostty |
 |---|---|
