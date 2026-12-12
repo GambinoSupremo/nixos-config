@@ -40,30 +40,19 @@ The helper is packaged in the active system, so after changing
 The `private` input is a private GitHub repo fetched over SSH, so building
 needs GitHub SSH access.
 
-## Dotfiles
+## Dotfiles and updates
 
-Dotfile edits are NOT live: the dotfiles input is lock-pinned to GitHub, so it
-takes a push, then `nix flake update dotfiles` (or `update`) plus a rebuild to
-deploy them. Unpushed edits: add `--override-input dotfiles path:$HOME/Projects/dotfiles`.
+`apply` uses the committed local dotfiles and private settings, then refreshes
+their recorded versions. Neovim uses the local checkout directly. The other
+desktop files change when the system activates.
 
-## Biweekly update ritual
+For a routine update, run `update` in Ghostty when you have time to check
+the desktop. Run `health` afterwards. Check the launcher, both displays,
+sound and your usual shortcuts. Read [troubleshooting](troubleshooting.md)
+before retrying an unsuccessful update.
 
-1. `nix flake update --flake ~/nixos-config` (don't rebuild yet).
-2. `git diff flake.lock` — note old→new revs for nixpkgs (niri, hyprland
-   and noctalia all come from nixpkgs).
-3. Release-note check for config-breaking changes: niri, hyprland,
-   noctalia.
-4. Migrate configs in the dotfiles repo if needed (respect the mustSed
-   warnings in each file's header).
-5. `rebuild` (or `update` if step 1 was skipped).
-6. Validate:
-   ```bash
-   hyprctl configerrors                # inside a Hyprland session
-   systemctl --user status noctalia.service
-   niri validate                       # only if gav.sessions.niri is on
-   # registered sessions: hyprland (+ mango/niri when enabled)
-   ls "$(nix eval --raw ~/nixos-config#nixosConfigurations.desktop.config.services.displayManager.sessionData.desktops)/share/wayland-sessions"
-   ```
+The VM is a separate check of shared settings with desktop features off.
+It never starts during a build. Normal maintenance builds only the current host.
 
 ## Fresh install
 

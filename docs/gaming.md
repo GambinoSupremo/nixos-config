@@ -1,0 +1,19 @@
+# Gaming and streaming
+
+| Symptom | Check |
+|---|---|
+| Matchmaking fails | Existing `novpn gamemoderun %command%` launch option for games that need it |
+| Fullscreen stutter | Keep variable refresh and HDR off on the Alienware |
+| Discord hears in-game chat | `home/gaming/vesktop-mic.nix` and `vesktop-ptt.py` |
+| Notifications during games | `home/gaming/game-dnd.py` and the user service |
+| Steam opens on the wrong display | Umbriel games.toml or Hyprland rule.lua |
+| Stream leaves windows on the wrong output | The current desktop's stream script under `nixos/features/sunshine/` |
+
+Sunshine and Steam Remote Play share the virtual display. The Nix module
+selects the session and supplies program paths. The scripts manage windows.
+Check a stream start, reconnect and stop before changing the timing.
+A game can open after the client connects.
+
+Keep the current kernel and scheduler until a measured comparison justifies a
+change. Record frame times in the same scene with the same resolution and cap.
+See [performance](performance.md).

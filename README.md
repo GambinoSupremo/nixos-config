@@ -2,6 +2,17 @@
 
 My NixOS gaming desktop uses Umbriel daily and keeps Hyprland as the login default.
 
+## Start here
+
+Open **Super+Shift+Space** for Projects or choose **Tools → System health**.
+The same report is available as `health` in Ghostty. It runs only on request.
+
+- [Read your first module](docs/learning.md)
+- [Desktop and shortcuts](docs/desktop.md)
+- [Gaming and streaming](docs/gaming.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Recovery checklist](docs/recovery.md)
+
 ## Highlights
 
 - **Dotfiles as a pinned input.** [Dotfiles](https://github.com/GambinoSupremo/dotfiles)
@@ -43,8 +54,10 @@ flake.nix            inputs (where everything is downloaded from) and the two ho
 nixos/               the system: needs root, same for every user
   base/              every host: users, network, audio, login screen, packages
   features/          desktop only: AMD GPU, gaming, Sunshine streaming, tuning
-  hosts/             per machine: boot, kernel, disks
-home/                my user: apps, desktop, scripts (default.nix lists them all)
+  hosts/             per machine: boot, kernel, disks and display identities
+  packages/          package recipes and application workarounds
+checks/              automated checks for code and shared shortcuts
+home/                my user: apps, desktop, scripts (each folder has a default.nix index)
   desktop/           dotfiles, Noctalia, system menu, screensaver, dictation
   theming/           GTK theme, cursor, palettes, folder icon colors
   apps/              Zen, web apps, default apps, OBS
@@ -58,8 +71,10 @@ docs/                notes on why things are the way they are
 
 | Change | File |
 |---|---|
-| Inputs, checks, host definitions, formatter | `flake.nix` |
-| Host control panel (monitors, feature switches), kernel, boot | `nixos/hosts/desktop/configuration.nix` |
+| Inputs, host definitions, formatter | `flake.nix` |
+| Automated checks | `checks/default.nix` |
+| Monitor identities | `nixos/hosts/desktop/displays.nix` |
+| Feature switches, kernel, boot | `nixos/hosts/desktop/configuration.nix` |
 | Custom `gav.*` option definitions | `nixos/base/options.nix` |
 | Login screen, sessions, portals, fonts | `nixos/base/desktop.nix` |
 | Installed applications | `nixos/base/packages.nix` |
@@ -71,7 +86,8 @@ docs/                notes on why things are the way they are
 | Dotfile deployment | `home/desktop/dotfiles.nix` |
 | Noctalia bar, first-run copies | `home/desktop/noctalia.nix` |
 | Noctalia defaults for a new install | `home/desktop/noctalia/config.toml` |
-| System menu, keybind cheatsheet | `home/desktop/menu.nix` |
+| Menu behaviour and shortcut reference | `home/desktop/menu.nix` |
+| Menu sections and order | `home/desktop/menu/`, `home/desktop/menu-entries.nix` |
 | GTK, Qt, cursor, Nautilus sidebar | `home/theming/gtk-cursor.nix` |
 | Themes (palette + wallpapers) | `home/theming/theme.nix`, `home/theming/palettes/` |
 | Browser, search, privacy | `home/apps/zen.nix` |
@@ -86,7 +102,7 @@ docs/                notes on why things are the way they are
 | Rebuild workflow | `home/terminal/nixos-sync.sh`, [workflow](docs/workflow.md) |
 
 `home/default.nix` and `nixos/base/default.nix` list the imported modules.
-Compositor binds, rules, layouts and monitors live in `~/Projects/dotfiles`.
+Umbriel lives in `home/desktop/umbriel/`. Hyprland lives in `~/Projects/dotfiles/hypr/`.
 See [editing](docs/editing.md) for editor setup and validation commands,
 and [notes](docs/notes.md) before changing hardware or session behavior.
 [Performance](docs/performance.md) covers build concurrency, background work,
@@ -94,9 +110,6 @@ and how to compare gaming settings.
 
 ## How I use it
 
-Changes go on a `cleanup/*` branch, and `apply` lands it: it fast-forwards
-`main`, builds against the local dotfiles checkout, activates only after both
-hosts build, then publishes dotfiles and refreshes the pin. Every couple of
-weeks `update` bumps all inputs the same way. Dotfile edits only reach the system after they're pushed
-and the pin is updated. The details are in [docs/workflow.md](docs/workflow.md),
-and the hard-won gotchas are in [docs/notes.md](docs/notes.md).
+Run `apply` in Ghostty to land prepared changes. It builds the current host
+with the local inputs before activation. The second host is a separate build
+check. See [workflow](docs/workflow.md) for updates and recovery from errors.

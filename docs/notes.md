@@ -2,15 +2,10 @@
 
 ## Sessions
 
-Noctalia Greeter on greetd (`noctalia msg greeter-sync` copies the wallpaper,
-colours and monitor layout to it). **Hyprland is the default
-session; Mango is also on** (re-enabled 2026-10 for a retest). Niri is off
-but kept: flip `gav.sessions.mango` / `.niri` in nixos/base/desktop.nix to
-toggle one (dotfiles deploy, Noctalia seeds and Sunshine follow). Mango mirrors
-Hyprland's binds/rules and streams to Moonlight the same way; Niri gets the
-ultrawide on Moonlight (no virtual output).
-Noctalia v5 is the bar/shell, run as `noctalia.service` (upstream HM module).
-KDE Plasma is not installed.
+Umbriel is the daily session. Hyprland is the configured login default.
+The greeter remembers the last selection. Mango and Niri are parked.
+See [desktop settings](desktop.md) for ownership and troubleshooting.
+Noctalia runs as a user service. The greeter uses greetd.
 
 ## Known constraints (load-bearing — do not rediscover these)
 
@@ -45,9 +40,8 @@ KDE Plasma is not installed.
   `mullvad-exclude` is setuid and dies in Steam's nosuid sandbox;
   games that need to bypass the VPN use the `novpn` wrapper (daemon RPC,
   gaming.nix): `novpn gamemoderun %command%`.
-- **mustSed coupling**: home/desktop/dotfiles.nix patches exact line text in the
-  dotfiles repo. Rewording a matched line there fails this repo's build on
-  purpose. Each patched dotfile carries a warning header.
+- Mango startup still uses an exact-text patch when enabled. Hyprland
+  calls the installed `hypr-session-bootstrap` command directly.
 
 ## Not in nixpkgs (checked during migration)
 
