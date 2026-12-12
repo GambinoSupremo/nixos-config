@@ -60,7 +60,6 @@ in
         "discord"
         "obsidian"
         "zed"
-        "heroiclauncher"
         "obs"
         "lazygit"
         "neovim"

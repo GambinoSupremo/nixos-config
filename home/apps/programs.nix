@@ -41,6 +41,7 @@
         "application/x-zerosize"
       ] (_: lib.mkForce [ "dev.zed.Zed.desktop" ])
       // {
+        "application/pdf" = [ "zen-beta.desktop" ];
         "inode/directory" = [
           "dev.noctalia.luciole.desktop"
           "org.gnome.Nautilus.desktop"

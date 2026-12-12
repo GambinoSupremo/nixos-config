@@ -118,6 +118,7 @@
       "WebBrowser"
     ];
     mimeType = [
+      "application/pdf"
       "text/html"
       "x-scheme-handler/http"
       "x-scheme-handler/https"

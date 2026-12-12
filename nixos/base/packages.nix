@@ -84,9 +84,7 @@ in
     pavucontrol
     qbittorrent
     matugen # colors from the wallpaper
-    ladybird # independent browser engine (pre-alpha)
     tutanota-desktop
-    pinta # simple image editor
     libreoffice
     xournalpp # sign / write on PDFs
 
@@ -100,7 +98,6 @@ in
 
     # --- Gaming ---
     protonplus
-    heroic # Epic, GOG and Amazon games
 
     # Mullvad comes from its service (networking.nix). Don't add pkgs.mullvad:
     # it's an older build and would replace the mullvad command.

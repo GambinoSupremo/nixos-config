@@ -335,18 +335,18 @@ default_workspace = 3
 default_focused = false
 
 [[window_rule]]
-match.app_id = '^(signal|Signal|vesktop|sone|spotify|cider|obsidian|md\.obsidian\.Obsidian)$'
+match.app_id = '^(signal|Signal|vesktop|sone|spotify|obsidian|md\.obsidian\.Obsidian)$'
 match.is_focused = false
 opacity = 0.9
 
 [[window_rule]]
-match.app_id = '^(signal|Signal|vesktop|sone|spotify|cider|obsidian|md\.obsidian\.Obsidian)$'
+match.app_id = '^(signal|Signal|vesktop|sone|spotify|obsidian|md\.obsidian\.Obsidian)$'
 match.is_focused = true
 opacity = 0.95
 
 # Browsers fully opaque: translucent video looks wrong on the OLED.
 [[window_rule]]
-match.app_id = '^(zen-beta|org\.ladybird\.Ladybird)$'
+match.app_id = '^zen-beta$'
 opacity = 1.0
 
 # Webcam bubble (`webcam` toggle): small, on top, bottom-right, never takes focus.
