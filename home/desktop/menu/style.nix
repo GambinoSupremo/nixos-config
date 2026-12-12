@@ -1,0 +1,66 @@
+[
+  {
+    id = "style";
+    title = "Style";
+    glyph = "palette";
+    sub = "Theme, font, wallpaper, light/dark";
+  }
+  {
+    id = "style.theme";
+    title = "Theme";
+    glyph = "brush";
+    sub = "Dark and light themes";
+  }
+  {
+    id = "style.theme.dark";
+    title = "Dark";
+    glyph = "moon";
+    sub = "Dark themes";
+    list = "theme";
+    listArg = "dark";
+  }
+  {
+    id = "style.theme.light";
+    title = "Light";
+    glyph = "sun";
+    sub = "Light themes";
+    list = "theme";
+    listArg = "light";
+  }
+  {
+    id = "style.add";
+    title = "Add theme from GitHub";
+    glyph = "brand-github";
+    run = "theme-install";
+  }
+  {
+    id = "style.font";
+    title = "Font";
+    glyph = "typography";
+    list = "font";
+  }
+  {
+    id = "style.wallpaper";
+    title = "Wallpaper";
+    glyph = "photo";
+    run = "n panel-open wallpaper";
+  }
+  {
+    id = "style.random";
+    title = "Random wallpaper";
+    glyph = "arrows-shuffle";
+    run = "n wallpaper-random";
+  }
+  {
+    id = "style.mode";
+    title = "Light/dark";
+    glyph = "sun-moon";
+    run = "theme toggle";
+  }
+  {
+    id = "style.settings";
+    title = "Noctalia settings";
+    glyph = "settings";
+    run = "n settings-open";
+  }
+]

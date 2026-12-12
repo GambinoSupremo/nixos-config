@@ -29,6 +29,12 @@ in
       };
     };
 
+    sessions = {
+      umbriel = lib.mkEnableOption "the Umbriel session";
+      mango = lib.mkEnableOption "the Mango session";
+      niri = lib.mkEnableOption "the niri session";
+    };
+
     features = {
       amd.enable = lib.mkEnableOption "AMD GPU drivers, LACT undervolting, and Wayland/Proton env";
       gaming.enable = lib.mkEnableOption "Steam, gamescope, GameMode, scx_bpfland, and game tools";

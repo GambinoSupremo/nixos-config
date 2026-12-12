@@ -15,21 +15,7 @@ in
 {
   imports = [ inputs.umbriel.nixosModules.default ];
 
-  options.gav.sessions = {
-    umbriel = lib.mkEnableOption "the Umbriel session";
-    mango = lib.mkEnableOption "the Mango session";
-    niri = lib.mkEnableOption "the niri session";
-  };
-
   config = {
-    # --- Which desktops are on ---
-    # Set one to true in hosts/<host>/configuration.nix to get it back on the login screen.
-    gav.sessions = {
-      umbriel = lib.mkDefault false;
-      mango = lib.mkDefault false;
-      niri = lib.mkDefault false;
-    };
-
     # --- Umbriel ---
     # Config in home/desktop/umbriel.nix; prebuilt cache is under nix.settings below.
     programs.umbriel.enable = cfg.umbriel;
