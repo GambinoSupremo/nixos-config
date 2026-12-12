@@ -95,7 +95,10 @@
     {
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
 
-      checks.x86_64-linux = import ./checks { pkgs = nixpkgs.legacyPackages.x86_64-linux; };
+      checks.x86_64-linux = import ./checks {
+        inherit (inputs) dotfiles;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
 
       nixosConfigurations = {
 

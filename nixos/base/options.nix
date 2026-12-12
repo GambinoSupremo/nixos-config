@@ -3,16 +3,13 @@
 { lib, ... }:
 
 let
-  displays = import ../hosts/desktop/displays.nix;
-  monitorOption = name: defaults: {
+  monitorOption = name: {
     desc = lib.mkOption {
       type = lib.types.str;
-      default = defaults.desc;
       description = "EDID description string for the ${name} monitor.";
     };
     model = lib.mkOption {
       type = lib.types.str;
-      default = defaults.model;
       description = "Short model string reported by hyprctl/ddcutil for the ${name} monitor.";
     };
   };
@@ -20,8 +17,8 @@ in
 {
   options.gav = {
     monitors = {
-      main = monitorOption "main" displays.main;
-      side = monitorOption "side" displays.side;
+      main = monitorOption "main";
+      side = monitorOption "side";
     };
 
     sessions = {

@@ -1,6 +1,5 @@
-{ pkgs }:
+{ pkgs, dotfiles }:
 let
-
   inherit (pkgs) lib;
   themes = import ../home/theming/theme-list.nix;
   palettes = builtins.attrNames (builtins.readDir ../home/theming/palettes);
@@ -19,6 +18,22 @@ let
   '';
 in
 {
+  desktop =
+    pkgs.runCommand "check-desktop"
+      {
+        nativeBuildInputs = [
+          pkgs.python3
+          pkgs.lua5_4
+        ];
+      }
+      ''
+        python3 ${./desktop.py} ${../.} ${dotfiles}/hypr
+        for source in ${dotfiles}/hypr/*.lua; do
+          luac -p "$source"
+        done
+        touch $out
+      '';
+
   formatting = pkgs.runCommand "check-formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
     find ${../.} -name '*.nix' ! -name 'hardware-configuration.nix' -print0 \
       | xargs -0 nixfmt --check

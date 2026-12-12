@@ -8,6 +8,9 @@
     ../../base
   ];
 
+  # Exercise the same generated monitor settings without attaching displays.
+  gav.monitors = import ../desktop/displays.nix;
+
   boot.loader.grub.device = "/dev/sda";
 
   # --- VM helpers ---
