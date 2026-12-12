@@ -10,8 +10,8 @@
     title = "Workshop";
     glyph = "tools";
     sub = "Resume a project, learn or capture an idea";
-    when = ''command -v workshop >/dev/null'';
-    run = ''ghostty -e workshop &'';
+    when = "command -v workshop >/dev/null";
+    run = "ghostty -e workshop &";
   }
   {
     id = "projects.godot";
