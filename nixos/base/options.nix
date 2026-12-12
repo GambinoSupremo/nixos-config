@@ -3,6 +3,7 @@
 { lib, ... }:
 
 let
+  displays = import ../hosts/desktop/displays.nix;
   monitorOption = name: defaults: {
     desc = lib.mkOption {
       type = lib.types.str;
@@ -19,14 +20,8 @@ in
 {
   options.gav = {
     monitors = {
-      main = monitorOption "main" {
-        desc = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH";
-        model = "Dell AW3423DW";
-      };
-      side = monitorOption "side" {
-        desc = "Philips Consumer Electronics Company PHL 278E1 0x0000065F";
-        model = "PHL 278E1";
-      };
+      main = monitorOption "main" displays.main;
+      side = monitorOption "side" displays.side;
     };
 
     sessions = {

@@ -57,8 +57,8 @@ let
         elif umbriel_up; then
           umbriel outputs --json | jq -r '.[] | select(.powered) | .description' | while IFS= read -r desc; do
             case "$desc" in
-              *"Dell AW3423DW"*) cls=com.ghostty.screensaver.alienware ;;
-              *"PHL 278E1"*) cls=com.ghostty.screensaver.philips ;;
+              *"${osConfig.gav.monitors.main.model}"*) cls=com.ghostty.screensaver.alienware ;;
+              *"${osConfig.gav.monitors.side.model}"*) cls=com.ghostty.screensaver.philips ;;
               *) cls=com.ghostty.screensaver ;;
             esac
             setsid ghostty --gtk-single-instance=false --class="$cls" \

@@ -1,0 +1,17 @@
+[general]
+xwayland_primary_output = "SUNSHINE"
+
+[[window_rule]]
+match.app_id = "^(steam|steam_app_.*|.*\\.exe|dota2)$"
+default_output = "SUNSHINE"
+default_workspace = 1
+default_focused = true
+
+[[window_rule]]
+match.app_id = "^(steam_app_.*|.*\\.exe|dota2)$"
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^(steam_app_.*|.*\\.exe|dota2)$"
+match.title = "^(Launcher|broken)$"
+default_fullscreen = false

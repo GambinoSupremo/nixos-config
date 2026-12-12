@@ -16,16 +16,7 @@
   # --- Control panel ---
   # Hardware names and major desktop features switched on for this PC.
   gav = {
-    monitors = {
-      main = {
-        desc = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH";
-        model = "Dell AW3423DW";
-      };
-      side = {
-        desc = "Philips Consumer Electronics Company PHL 278E1 0x0000065F";
-        model = "PHL 278E1";
-      };
-    };
+    monitors = import ./displays.nix;
 
     sessions = {
       umbriel = true;

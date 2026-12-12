@@ -146,6 +146,14 @@ in
   xdg.configFile = {
     # --- Into ~/.config ---
     "hypr" = deploy "hypr";
+    "hypr/displays.lua".text = ''
+      return {
+        main = ${builtins.toJSON ("desc:" + monitors.main.desc)},
+        side = ${builtins.toJSON ("desc:" + monitors.side.desc)},
+        mainModel = ${builtins.toJSON monitors.main.model},
+        sideModel = ${builtins.toJSON monitors.side.model},
+      }
+    '';
     "ghostty" = deploy "ghostty";
     "mango" = lib.mkIf sessions.mango (deploy "mango");
     "niri" = lib.mkIf sessions.niri (deploy "niri");

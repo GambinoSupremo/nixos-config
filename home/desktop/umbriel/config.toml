@@ -117,7 +117,7 @@ default_extent_fraction = 0.5
 center_focused = "never"
 center_underfull_strip = false
 
-[output."Dell Inc. Dell AW3423DW #tBszGDAYBQUH"]
+[output."@MAIN_DISPLAY@"]
 mode = "3440x1440@174"
 position = [0, 0]
 scale = 1.0
@@ -129,7 +129,7 @@ workspace_axis = "vertical"
 vrr = "disabled"
 hdr = "off"
 
-[output."Philips Consumer Electronics Company PHL 278E1 0x0000065F"]
+[output."@SIDE_DISPLAY@"]
 mode = "3840x2160@60"
 position = [3440, 0]
 scale = 1.5
@@ -143,13 +143,13 @@ hdr = "off"
 # Games workspace scrolls, like Hyprland's ws 2.
 [[workspace]]
 index = 2
-output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+output = "@MAIN_DISPLAY@"
 layout.mode = "scrolling"
 
 # Comms: Vesktop wide on the left, Signal over Sone on the right.
 [[workspace]]
 index = 2
-output = "Philips Consumer Electronics Company PHL 278E1 0x0000065F"
+output = "@SIDE_DISPLAY@"
 layout.mode = "master"
 layout.master.default_width_fraction = 0.54
 
@@ -319,7 +319,7 @@ default_floating_size_px = { width = 1020, height = 900 }
 # Comms on the Philips "2"; they may take focus when activated (notification clicks).
 [[window_rule]]
 match.app_id = "^(vesktop|signal|Signal|sone)$"
-default_output = "Philips Consumer Electronics Company PHL 278E1 0x0000065F"
+default_output = "@SIDE_DISPLAY@"
 default_workspace = 2
 default_focused = false
 
@@ -330,7 +330,7 @@ focus_on_activate = true
 # Obsidian opens quietly on the Philips "3".
 [[window_rule]]
 match.app_id = '^(obsidian|md\.obsidian\.Obsidian)$'
-default_output = "Philips Consumer Electronics Company PHL 278E1 0x0000065F"
+default_output = "@SIDE_DISPLAY@"
 default_workspace = 3
 default_focused = false
 
@@ -369,8 +369,8 @@ border_width = 0
 
 [[window_rule]]
 match.app_id = '^com\.ghostty\.screensaver\.alienware$'
-default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+default_output = "@MAIN_DISPLAY@"
 
 [[window_rule]]
 match.app_id = '^com\.ghostty\.screensaver\.philips$'
-default_output = "Philips Consumer Electronics Company PHL 278E1 0x0000065F"
+default_output = "@SIDE_DISPLAY@"

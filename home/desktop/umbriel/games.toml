@@ -1,10 +1,10 @@
 # Steam and games on the Alienware "2", as in hypr/rule.lua. Sunshine's stream.toml (included after this) overrides it while streaming.
 [general]
-xwayland_primary_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+xwayland_primary_output = "@MAIN_DISPLAY@"
 
 [[window_rule]]
 match.app_id = "^steam$"
-default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+default_output = "@MAIN_DISPLAY@"
 default_workspace = 2
 default_focused = false
 
@@ -17,7 +17,7 @@ default_floating = true
 # Proton's Wayland mode names the window after the exe (deadlock.exe); native Linux games use their own id (dota2).
 [[window_rule]]
 match.app_id = '^(steam_app_.*|.*\.exe|dota2)$'
-default_output = "Dell Inc. Dell AW3423DW #tBszGDAYBQUH"
+default_output = "@MAIN_DISPLAY@"
 default_workspace = 2
 default_focused = false
 default_floating = false
