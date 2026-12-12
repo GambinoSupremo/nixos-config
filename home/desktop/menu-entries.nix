@@ -19,7 +19,15 @@
     run = "keybinds";
   }
   {
+    id = "learn.umbriel";
+    when = "in_umbriel";
+    title = "Umbriel docs";
+    glyph = "world";
+    run = "web https://docs.noctalia.dev/umbriel/";
+  }
+  {
     id = "learn.hyprland";
+    when = "in_hyprland";
     title = "Hyprland wiki";
     glyph = "world";
     run = "web https://wiki.hypr.land";
@@ -265,7 +273,16 @@
     state = "hypr-toggle state gaps";
   }
   {
+    id = "toggle.blur";
+    when = "in_umbriel";
+    title = "Window blur";
+    glyph = "shadow";
+    run = "hypr-toggle opacity";
+    state = "hypr-toggle state opacity";
+  }
+  {
     id = "toggle.opacity";
+    when = "in_hyprland";
     title = "Window transparency";
     glyph = "shadow";
     run = "hypr-toggle opacity";
@@ -374,7 +391,15 @@
     run = "systemctl --user restart noctalia.service";
   }
   {
+    id = "setup.umbriel";
+    when = "in_umbriel";
+    title = "Reload Umbriel";
+    glyph = "refresh";
+    run = "umbriel msg config-reload";
+  }
+  {
     id = "setup.hyprland";
+    when = "in_hyprland";
     title = "Reload Hyprland";
     glyph = "refresh";
     run = "hyprctl reload";

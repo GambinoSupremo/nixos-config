@@ -52,20 +52,26 @@ case "${1:-}" in
     ;;
   opacity)
     # Umbriel can only switch blur live; its inactive opacity is a window rule.
+    title="Window transparency"
+    off="Solid"
+    if umb; then
+      title="Window blur"
+      off="Off"
+    fi
     if blur_on; then
       if umb; then
         umbriel config set appearance.blur.enabled false >/dev/null
       else
         hyprctl eval 'hl.config({ decoration = { inactive_opacity = 1.0, blur = { enabled = false } } })' >/dev/null
       fi
-      notify-send -a Desktop -t 2000 "Window transparency" "Solid"
+      notify-send -a Desktop -t 2000 "$title" "$off"
     else
       if umb; then
         umbriel config unset appearance.blur.enabled >/dev/null
       else
         hyprctl eval 'hl.config({ decoration = { inactive_opacity = 0.98, blur = { enabled = true } } })' >/dev/null
       fi
-      notify-send -a Desktop -t 2000 "Window transparency" "On"
+      notify-send -a Desktop -t 2000 "$title" "On"
     fi
     ;;
   *)

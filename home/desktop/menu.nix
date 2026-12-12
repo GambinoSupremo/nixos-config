@@ -85,6 +85,8 @@ let
         gpu-screen-recorder "$@" "''${audio[@]}" -o "$dir/$(date +%F_%H-%M-%S).mp4" >/dev/null 2>&1 &
         notify-send -a Recorder "Recording" "Stop it from System menu → Capture."
       }
+      in_umbriel() { [ -n "''${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ]; }
+      in_hyprland() { [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && ! in_umbriel; }
       recording() { pgrep -f 'gpu-screen-recorder -w' >/dev/null; }
 
       run_entry() {
@@ -133,6 +135,7 @@ let
         hidden) for id in "''${conditional[@]}"; do shows "$id" || echo "$id"; done ;;
         states)
           for id in "''${stateful[@]}"; do
+            shows "$id" || continue
             if is_on "$id" >/dev/null 2>&1; then printf '%s\ton\n' "$id"; else printf '%s\toff\n' "$id"; fi
           done
           ;;
