@@ -8,6 +8,7 @@
 }:
 
 let
+  address = "%h/.config/home-alerts/url";
   # Kuma sends down alerts at priority 5 and recoveries at 2.
   notify = pkgs.writeShellScript "home-alerts-notify" ''
     urgency=normal
@@ -26,7 +27,7 @@ in
       Description = "Uptime Kuma alerts as desktop notifications";
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
-      ConditionPathExists = "%h/.config/home-alerts/url";
+      ConditionPathExists = address;
     };
     Service = {
       ExecStart = toString subscribe;
@@ -34,6 +35,14 @@ in
       Restart = "always";
       RestartSec = 30;
     };
+  };
+
+  systemd.user.paths.home-alerts = lib.mkIf (!host.isVM) {
+    Unit = {
+      Description = "Wait for the home alert address";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Path.PathExists = address;
     Install.WantedBy = [ "graphical-session.target" ];
   };
 }
