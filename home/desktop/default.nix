@@ -5,6 +5,7 @@
     ./menu.nix # system menu + keybind cheatsheet
     ./capture-tools.nix # zoom, OCR, webcam bubble, recording fixes
     ./remind.nix # Super+Shift+R / `r`: Lunatask quick add
+    ./quick-thought.nix
     ./espanso.nix # type :smile: and get the emoji
     ./screensaver.nix # screensaver and idle timeouts
     ./dictation.nix # Super+D speech to text

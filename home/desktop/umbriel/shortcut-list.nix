@@ -18,6 +18,7 @@ let
     "spawn sysmenu capture" = "Screenshots and recording";
     "spawn sysmenu style" = "Appearance and fonts";
     "spawn remind" = "Quick task in Lunatask";
+    "spawn quick-thought" = "Quick thought in Obsidian";
     "spawn luciole" = "File manager";
     "spawn zen-beta" = "Zen browser";
     "spawn @DND@" = "Do Not Disturb";
