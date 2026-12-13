@@ -20,7 +20,7 @@
           | sub("^\\* ?"; "") | select(length > 0)
           | "\n\n\($time) \($tag) \(.)\n" | @uri')
         [ -n "$content" ] || exit 0
-        if ! xdg-open "obsidian://daily?vault=Personal&append=true&silent=true&content=$content"; then
+        if ! xdg-open "obsidian://daily?vault=Personal&append=true&heading=Thoughts&silent=true&content=$content"; then
           notify-send "Quick thought" "Could not send your entry to Obsidian."
           exit 1
         fi
