@@ -74,6 +74,7 @@ let
     PY
   '';
 
+  # Herdr replaces its built-in new-menu on startup. Leave it writable.
   modNames = [
     "my-spaces"
     "my-agents"
@@ -82,7 +83,6 @@ let
     "my-changes"
     "my-menu"
     "space-folders"
-    "new-menu"
   ];
 
   herdrDir = "${config.xdg.configHome}/herdr-app";
