@@ -123,12 +123,96 @@ let
     XF86AudioMute = "Mute";
   };
   label = key: keyNames.${key} or (if builtins.stringLength key == 1 then lib.toUpper key else key);
+  category =
+    action:
+    let
+      matches = prefixes: lib.any (prefix: lib.hasPrefix prefix action) prefixes;
+    in
+    if
+      matches [
+        "spawn theme"
+        "spawn sysmenu style"
+        "spawn noctalia msg panel-toggle wallpaper"
+      ]
+    then
+      "Appearance"
+    else if
+      matches [
+        "spawn playerctl"
+        "spawn wpctl"
+        "spawn vesktop-mic"
+        "spawn voxtype"
+        "spawn noctalia msg panel-toggle control-center"
+      ]
+    then
+      "Media"
+    else if
+      matches [
+        "workspace-set-layout"
+        "layout-"
+        "column-"
+        "window-consume"
+      ]
+    then
+      "Layouts"
+    else if
+      matches [
+        "workspace-"
+        "window-move-to-workspace"
+        "spawn noctalia msg panel-toggle omerfuyar"
+      ]
+    then
+      "Workspaces"
+    else if
+      matches [
+        "output-"
+        "window-move-to-output"
+        "spawn philips-input"
+      ]
+    then
+      "Monitors"
+    else if
+      matches [
+        "window-focus"
+        "window-swap"
+        "window-move"
+      ]
+    then
+      "Navigation"
+    else if
+      matches [
+        "window-"
+        "scratchpad-toggle scratchpad"
+      ]
+    then
+      "Windows"
+    else if matches [ "spawn noctalia msg panel-toggle launcher" ] then
+      "Apps"
+    else if
+      matches [
+        "spawn noctalia"
+        "spawn sysmenu"
+        "spawn keybinds"
+        "spawn @DND@"
+        "spawn systemctl"
+        "session-"
+        "config-"
+        "spawn quick-thought"
+        "spawn remind"
+      ]
+    then
+      "System"
+    else
+      "Apps";
   row =
     key: binding:
     let
       action = if builtins.isAttrs binding then binding.action else binding;
-      keys = lib.concatMapStringsSep "+" label (lib.splitString "+" key);
     in
-    "${describe action}  ·  ${keys}";
+    {
+      title = describe action;
+      keys = map label (lib.splitString "+" key);
+      group = category action;
+    };
 in
-lib.concatStringsSep "\n" (lib.sort builtins.lessThan (lib.mapAttrsToList row bindings)) + "\n"
+lib.sort (a: b: a.title < b.title) (lib.mapAttrsToList row bindings)

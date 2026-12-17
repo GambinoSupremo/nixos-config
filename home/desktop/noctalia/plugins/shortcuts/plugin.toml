@@ -1,0 +1,15 @@
+id = "gav/shortcuts"
+name = "Keyboard shortcuts"
+version = "1.0.0"
+author = "gav"
+description = "Search shortcuts by task, app or key."
+plugin_api = 53
+
+[[panel]]
+id = "sheet"
+entry = "sheet.luau"
+width = 1680
+height = 1000
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"

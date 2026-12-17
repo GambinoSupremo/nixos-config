@@ -20,11 +20,12 @@ let
     ;;
   '';
 
+  shortcuts = import ./umbriel/shortcut-list.nix {
+    inherit lib;
+    extra = inputs.private.umbrielShortcuts or { };
+  };
   shortcutList = pkgs.writeText "umbriel-shortcuts" (
-    import ./umbriel/shortcut-list.nix {
-      inherit lib;
-      extra = inputs.private.umbrielShortcuts or { };
-    }
+    lib.concatMapStrings (row: row.title + "  ·  " + lib.concatStringsSep "+" row.keys + "\n") shortcuts
   );
   keybinds = pkgs.writeShellApplication {
     name = "keybinds";
@@ -48,8 +49,11 @@ let
       if [ -n "''${UMBRIEL_SOCKET:-}" ]; then
         case "''${1:-}" in
           list) exec cat ${shortcutList} ;;
-          *) noctalia dmenu -p "Find shortcut" < ${shortcutList} >/dev/null || true; exit 0 ;;
+          search) ;;
+          *) if noctalia msg panel-toggle gav/shortcuts:sheet; then exit 0; fi ;;
         esac
+        noctalia dmenu -p "Find shortcut" < ${shortcutList} >/dev/null || true
+        exit 0
       fi
       list | noctalia dmenu -p "Keybindings" >/dev/null || true
     '';
@@ -213,6 +217,9 @@ in
 
     # Enabled via [plugins] in noctalia/config.toml.
     xdg.dataFile."noctalia/plugins/sysmenu".source = ./noctalia/plugins/sysmenu;
+
+    xdg.dataFile."noctalia/plugins/shortcuts".source = ./noctalia/plugins/shortcuts;
+    xdg.configFile."sysmenu/shortcuts.json".text = builtins.toJSON shortcuts;
 
     # What the plugin draws; read each time the menu opens.
     xdg.configFile."sysmenu/menu.json".text = builtins.toJSON (

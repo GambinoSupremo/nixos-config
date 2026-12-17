@@ -379,4 +379,4 @@ tappy_mode = true
 
 # System menu icons, on-only status icons, workspaces, and Bongo Cat.
 [plugins]
-enabled = ["gav/sysmenu", "gav/status", "gav/workspaces", "noctalia/bongocat", "omerfuyar/overview"]
+enabled = ["gav/sysmenu", "gav/shortcuts", "gav/status", "gav/workspaces", "noctalia/bongocat", "omerfuyar/overview"]

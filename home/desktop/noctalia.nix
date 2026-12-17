@@ -27,6 +27,7 @@ in
       type = lib.types.listOf lib.types.str;
       default = [
         "gav/sysmenu"
+        "gav/shortcuts"
         "gav/status"
         "gav/workspaces"
         "noctalia/bongocat"
