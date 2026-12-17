@@ -7,16 +7,9 @@
   }
   {
     id = "learn.keys";
-    title = "Keybindings";
-    glyph = "keyboard";
-    run = "keybinds";
-  }
-  {
-    id = "learn.shortcuts";
     title = "Find a shortcut";
-    glyph = "search";
-    when = "in_umbriel";
-    run = "settle; keybinds search";
+    glyph = "keyboard";
+    run = "settle; keybinds";
   }
   {
     id = "learn.umbriel";

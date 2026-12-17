@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -20,7 +21,10 @@ let
   '';
 
   shortcutList = pkgs.writeText "umbriel-shortcuts" (
-    import ./umbriel/shortcut-list.nix { inherit lib; }
+    import ./umbriel/shortcut-list.nix {
+      inherit lib;
+      extra = inputs.private.umbrielShortcuts or { };
+    }
   );
   keybinds = pkgs.writeShellApplication {
     name = "keybinds";
@@ -44,8 +48,7 @@ let
       if [ -n "''${UMBRIEL_SOCKET:-}" ]; then
         case "''${1:-}" in
           list) exec cat ${shortcutList} ;;
-          search) noctalia dmenu -p "Find shortcut" < ${shortcutList} >/dev/null || true; exit 0 ;;
-          *) exec umbriel msg cheatsheet-toggle ;;
+          *) noctalia dmenu -p "Find shortcut" < ${shortcutList} >/dev/null || true; exit 0 ;;
         esac
       fi
       list | noctalia dmenu -p "Keybindings" >/dev/null || true
