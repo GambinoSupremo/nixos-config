@@ -7,7 +7,14 @@ host="${NIXOS_SYNC_HOST:?}"
 log_dir="${XDG_CACHE_HOME:-$HOME/.cache}/nixos-sync"
 log=""    # raw output of the current command, see start_log
 backup="" # pre-update copy of flake.lock
-trap 'rm -f "$backup"' EXIT
+lock_pending="" # set while flake.lock is updated but not activated yet
+
+# Ctrl+C or a closed window mid-build must not leave a half-done update behind.
+cleanup() {
+  [[ -z "$lock_pending" ]] || cp "$backup" "$flake_dir/flake.lock"
+  rm -f "$backup"
+}
+trap cleanup EXIT
 
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
   bold=$'\e[1m' green=$'\e[32m' yellow=$'\e[33m' red=$'\e[31m' reset=$'\e[0m'
@@ -132,6 +139,7 @@ nh_switch() {
   show_diff
   section "Activating"
   sudo -v || return 1
+  lock_pending=""
   quiet nh os switch "$new_system" --no-rom --diff never -q && return
   # A unit failing during activation still leaves the new system live.
   [[ "$(readlink -f /run/current-system)" != "$new_system" ]] || return 2
@@ -244,6 +252,7 @@ cmd_update() {
   cp flake.lock "$backup"
 
   section "Updating inputs"
+  lock_pending=1
   quiet nix flake update --flake "$flake_dir" || restore_and_die "nix flake update failed."
   print_changes "$backup" flake.lock
 
@@ -312,7 +321,7 @@ prune_branches() {
   done
 }
 
-# Validate both hosts before publishing or pruning cleanup branches.
+# Build and activate this host before publishing or pruning cleanup branches.
 cmd_apply() {
   start_log apply
   local before dot_before="" dot_dir="$HOME/Projects/dotfiles" dotfiles_override="" nix_branch dot_branch="" rc=0
@@ -416,6 +425,7 @@ cmd_dotsync() {
   cp flake.lock "$backup"
 
   section "Updating dotfiles"
+  lock_pending=1
   # --refresh: Nix caches the GitHub branch for an hour, so a fresh push can be missed.
   quiet nix flake update dotfiles --refresh --flake "$flake_dir" || restore_and_die "Dotfiles update failed."
   print_changes "$backup" flake.lock
