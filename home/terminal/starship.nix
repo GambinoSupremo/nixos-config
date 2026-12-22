@@ -16,6 +16,27 @@
     enableInteractive = false;
   };
 
+  xdg.configFile."noctalia/templates/prompt.toml".text =
+    let
+      layout = builtins.head (
+        lib.splitString "# >>> NOCTALIA STARSHIP PALETTE >>>" (
+          builtins.readFile "${inputs.dotfiles}/starship/starship.toml"
+        )
+      );
+    in
+    lib.trim layout
+    + ''
+
+      # >>> NOCTALIA STARSHIP PALETTE >>>
+      [palettes.noctalia]
+      purple = "{{ colors.primary.default.hex }}"
+      cyan = "{{ colors.secondary.default.hex }}"
+      black = "{{ colors.surface.default.hex }}"
+      white = "{{ colors.on_surface.default.hex }}"
+      red = "{{ colors.error.default.hex }}"
+      # <<< NOCTALIA STARSHIP PALETTE <<<
+    '';
+
   home.activation.starshipConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     (
     PATH=${

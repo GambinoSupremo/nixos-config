@@ -53,7 +53,6 @@ in
         "kcolorscheme"
         "luciole"
         "qt"
-        "starship"
         "umbriel"
       ]
       ++ lib.optional sessions.niri "niri";
@@ -75,6 +74,10 @@ in
     userTemplates = lib.mkOption {
       description = "Custom Noctalia user templates synced to live settings.";
       default = {
+        shell_prompt = {
+          input_path = "~/.config/noctalia/templates/prompt.toml";
+          output_path = "~/.config/starship.toml";
+        };
         browser_palette = {
           input_path = "~/.config/noctalia/templates/browser.json";
           output_path = "~/.cache/wal/colors.json";
@@ -192,7 +195,7 @@ in
     '';
 
     # Restart Noctalia when plugin code changes, and sync declared plugins + templates.
-    home.activation.syncNoctalia = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    home.activation.syncNoctalia = lib.hm.dag.entryAfter [ "linkGeneration" "starshipConfig" ] ''
             export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
             if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
               for s in "$XDG_RUNTIME_DIR"/wayland-*; do

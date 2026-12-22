@@ -234,7 +234,6 @@ wallpaper_scheme = "m3-content"
         "kcolorscheme",
         "luciole",
         "qt",
-        "starship",
         "umbriel"
     ]
     community_ids = [
@@ -253,6 +252,10 @@ wallpaper_scheme = "m3-content"
     input_path = "~/.config/noctalia/templates/papirus-accent"
     output_path = "~/.cache/noctalia/papirus-accent"
     post_hook = "papirus-accent"
+
+    [theme.templates.user.shell_prompt]
+    input_path = "~/.config/noctalia/templates/prompt.toml"
+    output_path = "~/.config/starship.toml"
 
     [theme.templates.user.browser_palette]
     input_path = "~/.config/noctalia/templates/browser.json"
