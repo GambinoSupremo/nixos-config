@@ -92,6 +92,8 @@ Judgment calls from the deep-cleanup pass. Pairs with dotfiles/DECISIONS.md.
   so the menu colours are neutral. It can't follow Noctalia's current wallpaper:
   the list is fixed at apply time and the menu runs before Linux. Old systemd-boot files stay on the ESP; firmware boot
   menu (F12) can still pick "Linux Boot Manager" if Limine ever fails.
+  NO LONGER TRUE (2026-12-22): those entries point at builds that have been
+  garbage collected. Use an older entry in the Limine menu or a NixOS USB.
 - Mac-style edit keys: keyd [meta] now also maps z = C-z and x = S-delete.
   Compositor binds on Super+Z/X/C/V moved or removed in the dotfiles.
 - noctalia: dropped the noctalia flake input, its cachix cache and our two

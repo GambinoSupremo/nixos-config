@@ -76,7 +76,7 @@ in
     lunatask # tasks/habits; keep on XWayland (native Wayland starts with a hidden window)
     pcloud
     signal-desktop
-    vesktopFixed # Discord (patched for 3-arg game detection until 1.7+)
+    vesktopFixed # Discord (game detection fix; see packages/vesktop.nix)
     mpv
     nomacs # image viewer
     nautilusBackup

@@ -1,5 +1,6 @@
 { pkgs }:
-# Vesktop 1.6.9 expects 4 args in Discord's setObservedGamesCallback (now 3), breaking game detection.
+# Vesktop (still in 1.7.3) expects 4 args in Discord's setObservedGamesCallback, which takes 3.
+# Drop this once upstream's src/renderer/patches/rpc.ts matches 3.
 pkgs.runCommandLocal "vesktop-${pkgs.vesktop.version}" { } ''
   mkdir -p $out/bin $out/opt/Vesktop/resources
   ln -s ${pkgs.vesktop}/share $out/share

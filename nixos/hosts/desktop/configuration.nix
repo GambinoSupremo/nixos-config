@@ -84,8 +84,8 @@
   '';
 
   # --- Boot menu (Limine) ---
-  # Shows a random theme wallpaper each boot. The old systemd-boot files are
-  # still on the boot partition as an F12 fallback.
+  # Shows a random theme wallpaper each boot. The old systemd-boot entries still
+  # on the boot partition point at deleted builds, so they are no fallback.
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.limine = {
     enable = true;
