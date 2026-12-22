@@ -80,6 +80,20 @@ let
       echo "Not set up yet; run nas-backup-setup."
       fail "Not set up yet; run nas-backup-setup"
     fi
+    # After an outage or a login before Wi-Fi is up: retry every 10 minutes for 6 hours.
+    wait_for() {
+      local name=$1 tries=36
+      shift
+      until rclone "$@" --retries 1 --low-level-retries 1 --contimeout 10s >/dev/null; do
+        tries=$((tries - 1))
+        if ((tries == 0)); then fail "Couldn't reach $name for 6 hours"; fi
+        echo "Can't reach $name yet; trying again in 10 minutes."
+        sleep 600
+      done
+    }
+    wait_for "the NAS" lsf --max-depth 1 nas:personal
+    wait_for pCloud about pcloud:
+
     # Optional hook from other modules: copies extra local files into the share first.
     pre_sync="$HOME/.config/nas-backup/pre-sync"
     if [[ -x $pre_sync ]]; then "$pre_sync" || fail "The pre-sync step didn't finish"; fi
