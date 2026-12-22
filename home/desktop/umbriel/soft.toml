@@ -1,0 +1,15 @@
+[appearance]
+corner_radius = 6
+shadow.enabled = true
+blur.enabled = true
+
+[animation]
+windows_in.scale = 0.88
+windows_in.duration_ms = 190
+windows_out.duration_ms = 100
+windows_move.duration_ms = 200
+windows_resize.duration_ms = 200
+workspaces.duration_ms = 180
+
+[[window_rule]]
+blur = true

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window styles and Iris shortcuts</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:3vw 4vw 6vw;background:#13121c;color:#e0def4;font:16px/1.5 system-ui}
+h1,h2,h3,p{margin:0 0 .5rem}h1{font-size:clamp(28px,4vw,50px);letter-spacing:-.04em}p{color:#bdbad4}
+small,b,output{color:#ebbcba}small{font-weight:700;letter-spacing:.14em}
+nav,.pair,.hands{display:flex;gap:1rem}nav{flex-wrap:wrap;gap:8px;margin:1.2rem 0}
+button,kbd{font:inherit;background:#26233a;color:inherit;border:1px solid #45405e;padding:7px 14px;border-radius:7px}
+button{cursor:pointer}button:hover,button:focus-visible{outline:2px solid #9ccfd8}button[aria-pressed=true],kbd.on{color:#191724;background:#ebbcba}
+article,.hand{flex:1;min-width:0}.scene{background:var(--pic) center/cover;aspect-ratio:16/9;position:relative;overflow:hidden;color:var(--fg);font:clamp(10px,1.15vw,16px)/1.65 monospace;margin:0 0 12px}
+.bar{display:flex;justify-content:space-between;background:var(--bg);padding:0 3%;font-size:.82em}
+.win{position:absolute;top:21%;left:10%;width:68%;background:var(--bg);border:2px solid var(--ac);padding:3%;height:62%}
+.float{top:41%;left:43%;width:49%;height:auto;border-width:1px}
+.soft .win{border-radius:6px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(9px)}
+.soft .float{box-shadow:0 3px 15px #0009}.sharp .bar{font-weight:600;letter-spacing:-.04em}
+.win strong,.bar span{color:var(--ac)}.move .win{animation:pop 190ms ease-out}.sharp.move .win{animation-duration:125ms;--scale:.97}
+@keyframes pop{from{transform:scale(var(--scale,.88));opacity:.4}}
+#iris{border-top:1px solid #383448;padding-top:1.3rem;margin-top:1.7rem}
+.hands{gap:5%;margin:1rem 0}.hand{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+kbd{padding:10px 0;text-align:center;font-size:1.2rem;font-weight:bold}
+kbd span{display:block;font-size:.8rem;font-weight:500}output{display:block;margin:.8rem 0;font-weight:600}
+@media(max-width:760px){.pair,.hands{flex-direction:column;gap:12px}.scene{font-size:2.45vw}}
+@media(prefers-reduced-motion:reduce){.move .win{animation:none}}
+</style>
+<main>
+<small>GAVOS &nbsp; / &nbsp; STYLE GUIDE</small>
+<h1>Same colours, different windows</h1>
+<p>Choose a palette to compare both mockups. To change the desktop, click the palette on the bar and choose Soft windows or Sharp windows.</p>
+<nav id="themes" aria-label="Preview palette"></nav>
+<div class="pair">
+<article><div class="scene soft"></div><h3>Soft · current default</h3><p>Rounded corners, blurred glass and a shadow under floating windows.</p></article>
+<article><div class="scene sharp"></div><h3>Sharp</h3><p>Square corners, crisp edges, tighter bar spacing and faster movement.</p></article>
+</div>
+<section id="iris"><small>IRIS SE &nbsp; / &nbsp; HOME ROW</small><h2>Hold with one hand, tap with the other</h2>
+<p>Ring fingers hold Alt. Middle fingers hold Ctrl. Tap normally for letters. Pick an example to highlight the keys to hold.</p>
+<div class="hands"><div class="hand"></div><div class="hand"></div></div>
+<nav id="examples" aria-label="Iris examples"></nav><output aria-live="polite"></output>
+<p>Gaming mode disables holds. Hold both middle thumb keys and check H. Green means enabled. Press H while holding both thumbs to toggle.</p>
+</section></main>
+<script>
+const all=s=>document.querySelectorAll(s), one=s=>document.querySelector(s)
+function choice(id,name,action){
+ const b=document.createElement('button'),nav=one(id)
+ b.textContent=name
+ b.onclick=()=>{for(const c of nav.children)c.setAttribute('aria-pressed',String(c===b));action()}
+ nav.append(b)
+}
+for(const scene of all('.scene'))scene.innerHTML='<div class="bar"><span>◆  1  2  3</span> Wed  10:24 <span>◌  ▰  ◖</span></div><div class="win"><strong>~/Projects</strong><br>❯ ls<br> desktop &nbsp; art<br> python &nbsp;&nbsp; lab<br>❯ ▎</div><div class="win float"><strong>Style</strong><br>Theme &nbsp; ›<br>Wallpaper &nbsp; ›</div>'
+for(const [name,slug,bg,fg,ac] of [
+ ['Rosé Pine','rose-pine','191724','e0def4','ebbcba'],['Anduril Bluechip','anduril-bluechip','0a0b0c','d6d4cd','3d7bff'],
+ ['Ethereal','ethereal','060b1e','ffcead','7d82d9'],['Starship','starship','1c1c1e','f5f5f7','ff9f0a']]){
+ choice('#themes',name,()=>{
+  for(const scene of all('.scene')){
+   scene.style.cssText='--pic:url('+slug+'.jpg);--bg:#'+bg+';--fg:#'+fg+';--ac:#'+ac
+   scene.classList.remove('move');void scene.offsetWidth;scene.classList.add('move')
+  }
+ })
+}
+const keys='ASDFJKL;'
+;[...keys].forEach((k,i)=>{
+ const el=document.createElement('kbd')
+ el.innerHTML=k+'<span>'+['Super','Alt','Ctrl','Shift','Shift','Ctrl','Alt','Super'][i]+'</span>'
+ all('.hand')[i>>2].append(el)
+})
+for(const [label,hold,tap] of [['Ctrl + T','K','T'],['Ctrl + L','D','L'],['Alt + Tab','L','Tab'],['Theme picker','L;','T'],['Style menu','JK;','Space'],['Super + Alt + A','L;','A']]){
+ choice('#examples',label,()=>{
+  all('kbd').forEach((el,i)=>el.classList.toggle('on',hold.includes(keys[i])))
+  one('output').textContent='Hold '+[...hold].join(' + ')+' with your '+(hold==='D'?'left':'right')+' hand, then tap '+tap+' with your '+(hold==='D'?'right':'left')+' hand.'
+ })
+}
+one('#themes button').click();one('#examples button').click()
+</script></html>

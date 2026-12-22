@@ -12,6 +12,13 @@
 let
   sessions = osConfig.gav.sessions;
   cfg = config.gav.noctalia;
+  # Use the upstream palettes without installers that rewrite managed browser files.
+  browserTemplate =
+    path: hash:
+    pkgs.fetchurl {
+      url = "https://raw.githubusercontent.com/noctalia-dev/community-templates/a86865816f37812fd2838dea73a7b859d2b34832/${path}";
+      inherit hash;
+    };
   syncData = pkgs.writeText "noctalia-sync.json" (
     builtins.toJSON {
       inherit (cfg) plugins userTemplates;
@@ -56,8 +63,6 @@ in
       type = lib.types.listOf lib.types.str;
       default = [
         "sone"
-        "pywalfox"
-        "zen-browser"
         "discord"
         "obsidian"
         "zed"
@@ -70,6 +75,24 @@ in
     userTemplates = lib.mkOption {
       description = "Custom Noctalia user templates synced to live settings.";
       default = {
+        browser_palette = {
+          input_path = "~/.config/noctalia/templates/browser.json";
+          output_path = "~/.cache/wal/colors.json";
+          post_hook = "noctalia firefox-theme update";
+        };
+        zen_chrome = {
+          input_path = "~/.config/noctalia/templates/zen-userChrome.css";
+          output_path = "~/.cache/noctalia/zen-browser/zen-userChrome.css";
+        };
+        zen_content = {
+          input_path = "~/.config/noctalia/templates/zen-userContent.css";
+          output_path = "~/.cache/noctalia/zen-browser/zen-userContent.css";
+        };
+        desktop_palette = {
+          input_path = "~/.config/noctalia/templates/desktop-palette.json";
+          output_path = "~/.cache/noctalia/desktop-palette.json";
+          post_hook = "";
+        };
         papirus = {
           input_path = "~/.config/noctalia/templates/papirus-accent";
           output_path = "~/.cache/noctalia/papirus-accent";
@@ -115,6 +138,18 @@ in
     # Custom bar plugins (enabled via gav.noctalia.plugins).
     xdg.dataFile."noctalia/plugins/status".source = ./noctalia/plugins/status;
     xdg.dataFile."noctalia/plugins/workspaces".source = ./noctalia/plugins/workspaces;
+    xdg.configFile."noctalia/templates/browser.json".source =
+      browserTemplate "pywalfox/pywalfox.json" "sha256-xohjkoQvpvwnnlO7Nx7oVZWdmJ3+XPLIPOlkRZArJ3k=";
+    xdg.configFile."noctalia/templates/zen-userChrome.css".source =
+      browserTemplate "zen-browser/zen-userChrome.css" "sha256-ruDrwSsVCU0yDDRtNJ5A8dsTIKuLbVeKyZSabm8CbUA=";
+    xdg.configFile."noctalia/templates/zen-userContent.css".source =
+      browserTemplate "zen-browser/zen-userContent.css" "sha256-dMlYPj9WgFZw64Bh0r7sE3n/StfMy8FCNhyQmZSG9BI=";
+    xdg.configFile."noctalia/templates/desktop-palette.json".text = builtins.toJSON {
+      canvas = "{{ colors.surface.default.hex }}";
+      accent = "{{ colors.primary.default.hex }}";
+      foreground = "{{ colors.on_surface.default.hex }}";
+      error = "{{ colors.error.default.hex }}";
+    };
 
     # One wallpaper folder per theme.
     home.file."Pictures/themes".source = "${inputs.wallpapers}/themes";

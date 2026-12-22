@@ -6,6 +6,12 @@
     sub = "Keybindings and docs";
   }
   {
+    id = "learn.iris";
+    title = "Iris home-row shortcuts";
+    glyph = "keyboard";
+    run = "window-style keys";
+  }
+  {
     id = "learn.keys";
     title = "Find a shortcut";
     glyph = "keyboard";

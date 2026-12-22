@@ -86,6 +86,27 @@
     dir = "themes/solarized";
   }
   {
+    name = "Anduril Bluechip";
+    mode = "dark";
+    source = "custom";
+    palette = "Anduril-Bluechip";
+    dir = "themes/anduril-bluechip";
+  }
+  {
+    name = "Ethereal";
+    mode = "dark";
+    source = "custom";
+    palette = "Ethereal";
+    dir = "themes/ethereal";
+  }
+  {
+    name = "Starship";
+    mode = "dark";
+    source = "custom";
+    palette = "Starship";
+    dir = "themes/starship";
+  }
+  {
     name = "Jade Horse";
     mode = "dark";
     source = "custom";

@@ -99,9 +99,16 @@
   # zen-live.css carries the colors; add its import line to userChrome.css once.
   home.file.".config/zen/default/chrome/zen-live.css".source = ./zen-live.css;
   home.activation.zenLiveImport = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    chrome="${config.home.homeDirectory}/.config/zen/default/chrome/userChrome.css"
+    dir="${config.home.homeDirectory}/.config/zen/default/chrome"
+    run mkdir -p "$dir"
+    for sheet in userChrome userContent; do
+      path="${config.xdg.cacheHome}/noctalia/zen-browser/zen-$sheet.css"
+      if ! grep -qsF "$path" "$dir/$sheet.css"; then
+        run sh -c 'echo "@import \"$1\";" >> "$2"' sh "$path" "$dir/$sheet.css"
+      fi
+    done
+    chrome="$dir/userChrome.css"
     if ! grep -qs 'zen-live.css' "$chrome"; then
-      run mkdir -p "$(dirname "$chrome")"
       run sh -c "echo '@import \"zen-live.css\";' >> '$chrome'"
     fi
   '';

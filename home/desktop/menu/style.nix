@@ -3,7 +3,28 @@
     id = "style";
     title = "Style";
     glyph = "palette";
-    sub = "Theme, font, wallpaper, light/dark";
+    sub = "Window style, theme, font and wallpaper";
+  }
+  {
+    id = "style.preview";
+    title = "Compare window styles";
+    glyph = "layout";
+    sub = "Side by side, with Iris shortcuts";
+    run = "window-style preview";
+  }
+  {
+    id = "style.soft";
+    title = "Soft windows";
+    glyph = "circle";
+    sub = "Rounded, translucent, relaxed movement";
+    run = "window-style soft";
+  }
+  {
+    id = "style.sharp";
+    title = "Sharp windows";
+    glyph = "square";
+    sub = "Square, no shadows or blur, quicker movement";
+    run = "window-style sharp";
   }
   {
     id = "style.theme";

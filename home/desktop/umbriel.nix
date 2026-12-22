@@ -64,5 +64,6 @@ in
       }
     );
     xdg.configFile."umbriel/games.toml".text = render ./umbriel/games.toml displays;
+    xdg.configFile."umbriel/soft.toml".source = ./umbriel/soft.toml;
   };
 }

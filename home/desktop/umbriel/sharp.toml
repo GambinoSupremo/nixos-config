@@ -1,0 +1,16 @@
+# Sharp
+[appearance]
+corner_radius = 0
+shadow.enabled = false
+blur.enabled = false
+
+[animation]
+windows_in.scale = 0.97
+windows_in.duration_ms = 125
+windows_out.duration_ms = 85
+windows_move.duration_ms = 150
+windows_resize.duration_ms = 150
+workspaces.duration_ms = 145
+
+[[window_rule]]
+blur = false
