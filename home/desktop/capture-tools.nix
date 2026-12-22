@@ -22,7 +22,7 @@ let
     runtimeInputs = [
       pkgs.grim
       pkgs.slurp
-      pkgs.tesseract
+      (pkgs.tesseract.override { enableLanguages = [ "eng" ]; }) # all languages is 1 GB
       pkgs.wl-clipboard
       pkgs.libnotify
     ];
