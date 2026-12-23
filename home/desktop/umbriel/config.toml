@@ -318,13 +318,6 @@ default_focused = false
 match.app_id = "^(vesktop|signal|Signal)$"
 focus_on_activate = true
 
-# Obsidian opens quietly on the Philips "3".
-[[window_rule]]
-match.app_id = '^(obsidian|md\.obsidian\.Obsidian)$'
-default_output = "@SIDE_DISPLAY@"
-default_workspace = 3
-default_focused = false
-
 [[window_rule]]
 match.app_id = '^(signal|Signal|vesktop|sone|spotify|obsidian|md\.obsidian\.Obsidian)$'
 match.is_focused = false
