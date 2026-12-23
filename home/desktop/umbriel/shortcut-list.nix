@@ -30,6 +30,7 @@ let
     "spawn dictate start" = "Hold for dictation";
     "spawn dictate toggle" = "Toggle dictation";
     "spawn philips-input" = "Switch Philips input";
+    "spawn deadlock-coach-panel" = "Deadlock Coach panel over the game";
     "spawn noctalia msg panel-toggle omerfuyar/overview:center" = "Workspace overview";
     "spawn keybinds" = "Find a keyboard shortcut";
     "spawn ghostty --gtk-single-instance=false --class=com.ghostty.floating" = "Floating terminal";

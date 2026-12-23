@@ -185,6 +185,7 @@ name = "battlenet"
 "Mod+Alt+p" = "spawn noctalia msg panel-toggle clipboard"
 "Mod+Alt+r" = "spawn systemctl --user restart noctalia.service"
 "Mod+Ctrl+h" = "spawn philips-input"
+"Mod+Alt+g" = "spawn deadlock-coach-panel"
 "Mod+comma" = "spawn noctalia msg notification-invoke-latest"
 "Mod+Shift+comma" = "spawn noctalia msg notification-clear-active"
 "Mod+Ctrl+comma" = "spawn noctalia msg notification-dnd-toggle"
@@ -326,6 +327,13 @@ opacity = 0.9
 match.app_id = '^(signal|Signal|vesktop|sone|spotify|obsidian|md\.obsidian\.Obsidian)$'
 match.is_focused = true
 opacity = 0.95
+
+# Opens with the game, so it must never take focus from it.
+[[window_rule]]
+match.app_id = '^local\.DeadlockCoach$'
+default_output = "@SIDE_DISPLAY@"
+default_workspace = 1
+default_focused = false
 
 # Browsers fully opaque: translucent video looks wrong on the OLED.
 [[window_rule]]
