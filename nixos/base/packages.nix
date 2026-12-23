@@ -17,7 +17,6 @@ in
     ripgrep
     fd
     tree
-    less
     wget
     curl
 
@@ -28,7 +27,6 @@ in
 
     # --- Editors ---
     neovim # here as well as in home/, so root has it for repairs
-    nano
     zed-editor
 
     # --- Dev tools ---
@@ -51,7 +49,6 @@ in
     dnsutils # dig, nslookup
 
     # --- Desktop tools ---
-    cliphist
     grim
     slurp
     wl-clipboard
@@ -83,7 +80,6 @@ in
     gnome-disk-utility
     pavucontrol
     qbittorrent
-    matugen # colors from the wallpaper
     tutanota-desktop
     libreoffice
     xournalpp # sign / write on PDFs

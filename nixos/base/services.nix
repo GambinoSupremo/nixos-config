@@ -24,9 +24,8 @@ in
   services.keyd = {
     enable = true;
     keyboards = {
-      # Caps Lock = push-to-talk (sends Numpad 0).
+      # Every keyboard not listed below: Caps Lock = push-to-talk (sends Numpad 0).
       default = {
-        ids = [ "*" ]; # every keyboard not listed below
         settings = {
           main.capslock = "kp0";
           inherit meta;
@@ -70,7 +69,6 @@ in
   # --- File search (locate) ---
   services.locate = {
     enable = true;
-    package = pkgs.plocate;
     interval = "daily"; # results can be a day behind
   };
 

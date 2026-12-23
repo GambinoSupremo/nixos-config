@@ -114,7 +114,6 @@ in
   # Searchable shell history on Ctrl+R (Up arrow stays Fish's default).
   programs.atuin = {
     enable = true;
-    enableFishIntegration = true;
     flags = [ "--disable-up-arrow" ];
     settings = {
       auto_sync = false;
@@ -147,10 +146,7 @@ in
     enableFishIntegration = false; # it would take over Ctrl+T
   };
 
-  programs.zoxide = {
-    enable = true;
-    enableFishIntegration = true;
-  };
+  programs.zoxide.enable = true;
 
   # Auto-load Nix dev shells when entering a project folder.
   programs.direnv = {

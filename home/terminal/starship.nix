@@ -11,7 +11,6 @@
 {
   programs.starship = {
     enable = true;
-    enableFishIntegration = true;
     # false loads it last, so nothing else can replace the prompt.
     enableInteractive = false;
   };
