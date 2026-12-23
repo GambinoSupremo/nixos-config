@@ -95,23 +95,6 @@ lib.mkIf config.gav.features.gaming.enable {
   # Keep ASLR mappings above 0x700000000000 so Proton's seccomp filter won't kill wine64-preloader.
   boot.kernel.sysctl."vm.mmap_rnd_bits" = 28;
 
-  # --- Lutris fixes ---
-  # Lutris still bundles gtk2, which nixpkgs marks broken.
-  nixpkgs.config.problems.handlers."gtk+".broken = "ignore";
-
-  # Lutris 0.5.22 crashes at startup with the current gnome-desktop.
-  # Drop this once Lutris fixes it.
-  nixpkgs.overlays = [
-    (_final: prev: {
-      lutris-unwrapped = prev.lutris-unwrapped.overrideAttrs (o: {
-        postPatch = (o.postPatch or "") + ''
-          substituteInPlace lutris/util/display.py \
-            --replace-fail "except GLib.Error:" "except (GLib.Error, AttributeError):"
-        '';
-      });
-    })
-  ];
-
   # --- Programs ---
   environment.systemPackages = with pkgs; [
     # `novpn %command%`: runs a game outside the VPN. mullvad-exclude
