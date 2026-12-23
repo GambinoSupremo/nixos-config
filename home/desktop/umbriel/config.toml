@@ -13,7 +13,6 @@ focus_on_activate = false
 autostart = [
   "@BOOTSTRAP@",
   "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
-  "wl-paste --watch cliphist store",
   "@COMMS_AUTOSTART@",
   "sleep 5 && obsidian",
   "sleep 8 && tutanota-desktop -a",
