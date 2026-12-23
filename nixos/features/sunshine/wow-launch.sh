@@ -20,7 +20,7 @@ keep_visible=$!
 rc=$?
 kill "$keep_visible"
 if [ "$rc" -ne 0 ]; then
-  @libnotify@/bin/notify-send "WoW Forever" "Battle.net didn't sign in. WoW wasn't started."
+  @alerts@/bin/notify-send -a "WoW Forever" "WoW Forever" "Battle.net didn't sign in. WoW wasn't started."
   exit 1
 fi
 # WoW can draw its menus and scene misaligned on the stream until its window changes size.

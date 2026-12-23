@@ -25,7 +25,7 @@ let
       pkgs.jq
       pkgs.zenity
       pkgs.wl-clipboard
-      pkgs.libnotify
+      pkgs.alerts
     ];
     text = ''
       repo=$HOME/nixos-config

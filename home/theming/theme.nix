@@ -55,7 +55,7 @@ let
   theme = pkgs.writeShellApplication {
     name = "theme";
     runtimeInputs = [
-      pkgs.libnotify
+      pkgs.alerts
       pkgs.util-linux # flock
     ];
     runtimeEnv = {
@@ -76,7 +76,7 @@ let
       pkgs.imagemagick
       pkgs.zenity
       pkgs.wl-clipboard
-      pkgs.libnotify
+      pkgs.alerts
     ];
     runtimeEnv.THEME_PALETTE_PY = "${./theme-palette.py}";
     text = builtins.readFile ./scripts/theme-install.sh;
@@ -123,7 +123,7 @@ in
         name = "window-style";
         runtimeInputs = [
           pkgs.coreutils
-          pkgs.libnotify
+          pkgs.alerts
           pkgs.xdg-utils
         ];
         runtimeEnv = {

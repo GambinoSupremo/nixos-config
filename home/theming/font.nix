@@ -46,7 +46,7 @@ let
     runtimeInputs = [
       pkgs.dconf
       pkgs.fontconfig # fc-list
-      pkgs.libnotify
+      pkgs.alerts
       pkgs.procps # pkill
       pkgs.python3
     ];

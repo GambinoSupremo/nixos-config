@@ -24,7 +24,7 @@ let
       pkgs.slurp
       (pkgs.tesseract.override { enableLanguages = [ "eng" ]; }) # all languages is 1 GB
       pkgs.wl-clipboard
-      pkgs.libnotify
+      pkgs.alerts
     ];
     text = ''
       area=$(slurp) || exit 0
@@ -77,7 +77,7 @@ let
     runtimeInputs = [
       pkgs.ffmpeg
       pkgs.losslesscut-bin
-      pkgs.libnotify
+      pkgs.alerts
     ];
     text = builtins.readFile ./capture-tools/media-fix.sh;
   };
@@ -87,7 +87,7 @@ let
     runtimeInputs = [
       pkgs.ffmpeg
       pkgs.imagemagick
-      pkgs.libnotify
+      pkgs.alerts
     ];
     text = builtins.readFile ./capture-tools/convert-file.sh;
   };
@@ -97,7 +97,7 @@ let
     runtimeInputs = [
       pkgs.gawk
       pkgs.jq
-      pkgs.libnotify
+      pkgs.alerts
     ];
     text = builtins.readFile ./capture-tools/hypr-toggle.sh;
   };
@@ -109,7 +109,7 @@ let
       pkgs.ffmpeg
       pkgs.wl-clipboard
       pkgs.zenity
-      pkgs.libnotify
+      pkgs.alerts
       pkgs.xdg-utils
     ];
     text = builtins.readFile ./capture-tools/dl-media.sh;

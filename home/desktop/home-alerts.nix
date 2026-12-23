@@ -14,7 +14,7 @@ let
     urgency=normal
     [ "''${NTFY_PRIORITY:-3}" -ge 4 ] && urgency=critical
     [ "''${NTFY_PRIORITY:-3}" -le 2 ] && urgency=low
-    exec ${pkgs.libnotify}/bin/notify-send --app-name="Home alerts" --urgency="$urgency" \
+    exec ${pkgs.alerts}/bin/notify-send --app-name="Home alerts" --urgency="$urgency" \
       "''${NTFY_TITLE:-Home alert}" "$NTFY_MESSAGE"
   '';
   subscribe = pkgs.writeShellScript "home-alerts" ''

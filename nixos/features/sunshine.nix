@@ -45,7 +45,7 @@ let
         jq
         coreutils
         systemd
-        libnotify
+        alerts
         lutris
         ;
     }

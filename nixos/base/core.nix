@@ -38,6 +38,8 @@
 
   # Obsidian, Steam, Spotify and friends.
   nixpkgs.config.allowUnfree = true;
+  # notify-send with theme-coloured icons, used by all my scripts.
+  nixpkgs.overlays = [ (final: _: { alerts = final.callPackage ../../home/desktop/alerts { }; }) ];
 
   # --- Prebuilt programs ---
   # nix-ld lets downloaded binaries find the libraries they expect.

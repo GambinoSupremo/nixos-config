@@ -26,7 +26,7 @@ let
   wowForever = pkgs.writeShellScript "wow-forever" ''
     ${pkgs.procps}/bin/pgrep -x Wow.exe >/dev/null && exit 0
     if ! ${pkgs.systemd}/bin/systemctl --user start battlenet-signin.service; then
-      ${pkgs.libnotify}/bin/notify-send "WoW Forever" "Battle.net didn't sign in. WoW wasn't started."
+      ${pkgs.alerts}/bin/notify-send -a "WoW Forever" "WoW Forever" "Battle.net didn't sign in. WoW wasn't started."
       exit 1
     fi
     exec ${pkgs.coreutils}/bin/env LUTRIS_SKIP_INIT=1 ${pkgs.lutris}/bin/lutris lutris:rungameid/6

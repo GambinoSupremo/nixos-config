@@ -10,7 +10,7 @@ let
     runtimeInputs = [
       pkgs.curl
       pkgs.jq
-      pkgs.libnotify
+      pkgs.alerts
       pkgs.zenity
     ];
     text = ''

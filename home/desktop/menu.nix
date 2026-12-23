@@ -65,7 +65,7 @@ let
       pkgs.hyprpicker
       pkgs.xdg-utils
       pkgs.zbar
-      pkgs.libnotify
+      pkgs.alerts
       pkgs.procps
     ];
     text = ''
@@ -203,6 +203,7 @@ in
     gav.sysmenu.entries = import ./menu-entries.nix;
 
     home.packages = [
+      pkgs.alerts # notify-send, for anything started from the desktop
       sysmenu
       keybinds
       pkgs.dua

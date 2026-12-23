@@ -67,14 +67,14 @@ let
       lib.makeBinPath [
         pkgs.rclone
         pkgs.coreutils
-        pkgs.libnotify
+        pkgs.alerts
         pkgs.curl
       ]
     }
     # healthchecks.io ping URL, kept outside the repo (mode 600); no file, no ping.
     hc_url_file="$HOME/.config/nas-backup/healthchecks-url"
     hc_ping() { if [[ -r $hc_url_file ]]; then curl -fsS -m 10 --retry 3 -o /dev/null "$(cat "$hc_url_file")$1" || true; fi; }
-    fail() { notify-send -u critical "NAS backup failed" "$1 (journalctl --user -u nas-backup)"; hc_ping /fail; exit 1; }
+    fail() { notify-send -a "NAS backup" -u critical "NAS backup failed" "$1 (journalctl --user -u nas-backup)"; hc_ping /fail; exit 1; }
 
     if [[ $(rclone listremotes) != *pcloud-crypt:* ]]; then
       echo "Not set up yet; run nas-backup-setup."
