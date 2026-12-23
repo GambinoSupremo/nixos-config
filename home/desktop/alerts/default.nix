@@ -2,6 +2,7 @@
 # font. Each app gets the icon below; --icon=NAME picks another one from it.
 {
   lib,
+  coreutils,
   jq,
   libnotify,
   noctalia,
@@ -47,7 +48,10 @@ let
 in
 writeShellApplication {
   name = "notify-send";
-  runtimeInputs = [ jq ];
+  runtimeInputs = [
+    coreutils
+    jq
+  ];
   text = ''
     app="" icon="" color=accent args=() take=""
     for a in "$@"; do
