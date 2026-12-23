@@ -3,11 +3,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1797984794,
-        "narHash": "sha256-h0g+u7qJt9/534fx3ERSZH3Jwnj+kDMs6xA0922Qdnc=",
+        "lastModified": 1798044276,
+        "narHash": "sha256-VikUbGE6toXjaUBSP3jMHSQCXNoTopx0PX9QKGFrpQ0=",
         "owner": "GambinoSupremo",
         "repo": "dotfiles",
-        "rev": "4caa067c58558e88a47eb2501b5e3be3f7e66398",
+        "rev": "c8b4c9a0206d9198e0f413b95992617272c7a811",
         "type": "github"
       },
       "original": {
@@ -121,11 +121,11 @@
     },
     "private": {
       "locked": {
-        "lastModified": 1798043221,
-        "narHash": "sha256-k6zNEnkE6oROLon8zT1Jr++a6296As5Kku73M27g0YU=",
+        "lastModified": 1798044893,
+        "narHash": "sha256-xzsoV6PT7wRQJ5fspNMK0b3EfLnKK/eb+JrSXEHdCxE=",
         "ref": "refs/heads/main",
-        "rev": "5b88ee41c7b0195f193c17dc6a8b438beb5454e5",
-        "revCount": 107,
+        "rev": "ac1bb0c851c75424cb101575657d434518143b3e",
+        "revCount": 109,
         "type": "git",
         "url": "ssh://git@github.com/GambinoSupremo/nixos-private"
       },
