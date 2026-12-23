@@ -108,11 +108,6 @@ in
           output_path = "~/.config/tmux/themes/noctalia.conf";
           post_hook = "tmux source-file -q ~/.config/tmux/themes/noctalia.conf 2>/dev/null || true";
         };
-        herdr = {
-          input_path = "~/.config/noctalia/templates/herdr.json";
-          output_path = "~/.config/herdr-app/themes/noctalia.json";
-          post_hook = "";
-        };
       };
       type = lib.types.attrsOf (
         lib.types.submodule {
