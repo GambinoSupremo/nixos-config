@@ -8,8 +8,9 @@ capsule_group = []
 capsule_opacity = 0.75
 capsule_thickness = 0.96
 start = [ "control-center", "gav/workspaces:workspaces" ]
-center = [ "weather", "clock", "cat" ] # equal-width icons keep the clock dead centre
-end = [ "gav/status:dictating", "media", "privacy", "notifications", "tray", "network", "cpu", "gav/status:update", "theme", "caffeine", "volume" ] # volume stays far right
+center = [ "weather", "clock", "cat" ] # the clock is anchored dead centre
+# Only tray, network and volume are permanent; the rest appear when they matter.
+end = [ "gav/status:dictating", "privacy", "notifications", "gav/status:update", "media", "tray", "network", "volume" ] # volume stays far right
 color = "on_surface"
 font_weight = 400
 margin_edge = 0
@@ -184,6 +185,7 @@ scale = 0.85000000521540642
     volume_input = false
 
 [shell]
+corner_radius_scale = 0.5 # matches the 6px window corners; window-style changes it
 avatar_path = "/home/gav/.face"
 font_family = "Hack Nerd Font"
 niri_overview_type_to_launch_enabled = true
@@ -325,29 +327,26 @@ directory = "/home/gav/Pictures/themes"
 [weather]
 unit = "imperial"
 
-# Accent touches: logo, current workspace and clock take the theme's main colour.
+# Only the logo and current workspace take the accent colour.
 [widget.clock]
-color = "primary"
+anchor = true
+color = "on_surface"
 format = "{:%A %I:%M %p}"
 scale = 1.0
 
+# Song title, only while something plays.
 [widget.media]
 enabled = true
+hide_album_art = true
+hide_artist = true
+hide_when_idle = true
+hide_when_no_media = true
+max_length = 180
 
 [widget.control-center]
 color = "primary"
 custom_image = "/run/current-system/sw/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg"
 custom_image_colorize = true
-
-[widget.cpu]
-type = "sysmon"
-stat = "cpu_usage"
-visualization = "none"
-show_value = false
-
-    # Click opens btop.
-    [widget.cpu.actions]
-    left = "exec ghostty --gtk-single-instance=false -e btop"
 
 [widget.network]
 show_label = false
@@ -361,26 +360,13 @@ show_label = false
 [widget.notifications]
 hide_when_no_unread = true
 
-# Palette button: click = Style menu, scroll = next/previous theme, right click = back to wallpaper colors.
-[widget.theme]
-type = "custom_button"
-glyph = "palette"
-tooltip = "Style (scroll to change theme)"
-scroll_repeat = "gesture"
-
-    [widget.theme.actions]
-    left = "exec sysmenu style"
-    right = "exec theme Wallpaper"
-    scroll_up = "exec theme prev"
-    scroll_down = "exec theme next"
-
 [widget.tray]
 drawer = true
 
-# Icon only; hover for details.
+# Icon and temperature; hover for details.
 [widget.weather]
 show_condition = false
-show_temperature = false
+show_temperature = true
 
 [widget.workspaces]
 label_source = "name"

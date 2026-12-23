@@ -19,10 +19,10 @@ fi
 tmp=$(mktemp "$profile.XXXXXX")
 if [[ $1 == sharp ]]; then
   cat "$SHARP_PROFILE" > "$tmp"
-  spacing=12 weight=500
+  spacing=12 weight=500 corners=0.0 glass=solid shadow=false
 else
   echo '# Soft' > "$tmp"
-  spacing=16 weight=400
+  spacing=16 weight=400 corners=0.5 glass=glass shadow=true
 fi
 mv -T "$tmp" "$profile"
 if [[ -n ${UMBRIEL_SOCKET:-} ]]; then
@@ -32,4 +32,7 @@ elif [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
 fi
 noctalia msg config-set bar.default.widget_spacing "$spacing" >/dev/null
 noctalia msg config-set bar.default.font_weight "$weight" >/dev/null
+noctalia msg config-set shell.corner_radius_scale "$corners" >/dev/null
+noctalia msg config-set shell.panel.transparency_mode "'$glass'" >/dev/null
+noctalia msg config-set shell.panel.shadow "$shadow" >/dev/null
 notify-send -a Theme "Window style" "${1^}"

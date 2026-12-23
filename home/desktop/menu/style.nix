@@ -16,14 +16,14 @@
     id = "style.soft";
     title = "Soft windows";
     glyph = "circle";
-    sub = "Rounded, translucent, relaxed movement";
+    sub = "Rounded windows and panels, translucent, relaxed movement";
     run = "window-style soft";
   }
   {
     id = "style.sharp";
     title = "Sharp windows";
     glyph = "square";
-    sub = "Square, no shadows or blur, quicker movement";
+    sub = "Square windows and panels, no shadows or blur, quicker movement";
     run = "window-style sharp";
   }
   {
