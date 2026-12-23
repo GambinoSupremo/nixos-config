@@ -16,9 +16,9 @@ Noctalia runs as a user service. The greeter uses greetd.
   the RX 9070 XT don't get along: fullscreen VRR stuttered and flickered every
   game and logged amdgpu DMCUB errors. Monitor `vrr` changes only apply after
   Hyprland restarts (log out/in). Cap games at 175, the panel's refresh.
-- **Colour / HDR**: HDR is off everywhere. The AW3423DW runs SDR (sRGB),
-  including fullscreen games (`cm_auto_hdr = false`, `supports_hdr = 0` in
-  dotfiles hypr). The old `hdr-game` wrapper was removed on 2026-11-19.
+- **Colour / HDR**: Umbriel keeps the AW3423DW in HDR all the time, so nothing
+  blanks when a game starts. `sdr_white` sets how bright normal content is.
+  HDR games use `hdr-game %command%`. Hyprland, the Philips and streams stay SDR.
 - **keyd edit keys**: Super+Z/X/C/V become Ctrl+Z / Shift+Delete /
   Ctrl+Insert / Shift+Insert (undo, cut, copy, paste) at the kernel level for
   ALL sessions (base/services.nix). keyd keeps any other held modifier, so

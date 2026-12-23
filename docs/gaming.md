@@ -3,7 +3,8 @@
 | Symptom | Check |
 |---|---|
 | Matchmaking fails | Existing `novpn gamemoderun %command%` launch option for games that need it |
-| Fullscreen stutter | Keep variable refresh and HDR off on the Alienware |
+| Fullscreen stutter | Keep variable refresh off on the Alienware |
+| HDR game looks SDR | `hdr-game %command%` launch option, then HDR in the game's settings |
 | Discord hears in-game chat | `home/gaming/vesktop-mic.nix` and `vesktop-ptt.py` |
 | Notifications during games | `home/gaming/game-dnd.py` and the user service |
 | Steam opens on the wrong display | Umbriel games.toml or Hyprland rule.lua |

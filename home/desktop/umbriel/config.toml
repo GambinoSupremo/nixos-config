@@ -118,7 +118,9 @@ min_workspaces = 3
 cyclic_workspaces = false
 workspace_axis = "vertical"
 vrr = "disabled"
-hdr = "off"
+hdr = "on"
+# Brightness of normal (SDR) content while HDR is on, in nits.
+sdr_white = 160
 
 [output."@SIDE_DISPLAY@"]
 mode = "3840x2160@60"
