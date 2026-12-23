@@ -68,37 +68,6 @@ let
     }
   );
 
-  # --- Mango (only used when the Mango session is on) ---
-  # Mango's workspaces belong to a monitor, so this moves the Steam windows instead.
-  mmsg = "${pkgs.mango}/bin/mmsg";
-  isSteam = ''.appid == "steam" or (.appid | startswith("steam_app_"))'';
-  mangoLend = pkgs.writeShellScript "sunshine-mango-lend" (
-    render ./sunshine/mango/lend.sh {
-      inherit mmsg isSteam;
-      inherit (pkgs) jq;
-      wlr_randr = pkgs.wlr-randr;
-    }
-  );
-  # Same job as gameWatch.
-  mangoGameWatch = pkgs.writeShellScript "sunshine-mango-game-watch" (
-    render ./sunshine/mango/game-watch.sh {
-      inherit mmsg;
-      inherit (pkgs) jq;
-    }
-  );
-  mangoStream = pkgs.writeShellScript "sunshine-mango-stream" (
-    render ./sunshine/mango/stream.sh {
-      inherit
-        mmsg
-        mangoLend
-        watchPid
-        mangoGameWatch
-        alienwareModel
-        ;
-      inherit (pkgs) jq;
-    }
-  );
-
   # --- Umbriel ---
   # Virtual output via IPC; stream.toml (included after games.toml) points Steam/game
   # rules at SUNSHINE for new windows, existing ones are moved by id.
@@ -130,10 +99,9 @@ let
   # What Sunshine runs when a stream starts and ends; picks the right desktop.
   streamDisplay = pkgs.writeShellScript "sunshine-stream-display" ''
     [ "$1" = start ] && { ${puck "0"} }
-    # Elsewhere (niri) Sunshine falls back to streaming monitor 0.
+    # Elsewhere Sunshine falls back to streaming monitor 0.
     case "$XDG_CURRENT_DESKTOP" in
     Hyprland) ${hyprStream} "$1" ;;
-    ${lib.optionalString config.gav.sessions.mango ''mango) ${mangoStream} "$1" ;;''}
     ${lib.optionalString config.gav.sessions.umbriel ''umbriel) ${umbrielStream} "$1" ;;''}
     esac
     [ "$1" = stop ] && { ${puck "1"} }

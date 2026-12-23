@@ -10,7 +10,8 @@ let
     "spawn noctalia msg panel-toggle launcher" = "App launcher";
     "spawn noctalia msg panel-toggle clipboard" = "Clipboard history";
     "spawn noctalia msg panel-toggle wallpaper" = "Wallpaper picker";
-    "spawn noctalia msg screenshot-region" = "Screenshot region";
+    "spawn noctalia msg screenshot-region --copy-to-clipboard --no-pipe-to-command" =
+      "Copy a screenshot region";
     "spawn noctalia msg panel-toggle session" = "Power menu";
     "spawn vesktop-mic toggle" = "Mute or unmute Discord microphone";
     "spawn mullvad-exclude vesktop" = "Discord (Vesktop)";

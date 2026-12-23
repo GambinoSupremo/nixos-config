@@ -3,15 +3,14 @@
 ## Sessions
 
 Umbriel is the daily session. Hyprland is the configured login default.
-The greeter remembers the last selection. Mango and Niri are parked.
+The greeter remembers the last selection.
 See [desktop settings](desktop.md) for ownership and troubleshooting.
 Noctalia runs as a user service. The greeter uses greetd.
 
 ## Known constraints (load-bearing — do not rediscover these)
 
 - **Monitor identity vs port names**: the DP-N index flips between boots
-  (still happens on the RX 9070 XT). Niri and
-  hypr/monitor.lua match by identity/EDID desc (never switch to port names).
+  (still happens on the RX 9070 XT). hypr/monitor.lua matches by identity/EDID desc (never switch to port names).
 - **VRR is off on the Alienware** (Hyprland `vrr = 0`). Its G-SYNC module and
   the RX 9070 XT don't get along: fullscreen VRR stuttered and flickered every
   game and logged amdgpu DMCUB errors. Monitor `vrr` changes only apply after
@@ -40,8 +39,7 @@ Noctalia runs as a user service. The greeter uses greetd.
   `mullvad-exclude` is setuid and dies in Steam's nosuid sandbox;
   games that need to bypass the VPN use the `novpn` wrapper (daemon RPC,
   gaming.nix): `novpn gamemoderun %command%`.
-- Mango startup still uses an exact-text patch when enabled. Hyprland
-  calls the installed `hypr-session-bootstrap` command directly.
+- Hyprland calls the installed `hypr-session-bootstrap` command directly.
 
 ## Not in nixpkgs (checked during migration)
 

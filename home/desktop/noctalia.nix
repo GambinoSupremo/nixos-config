@@ -5,12 +5,10 @@
   pkgs,
   lib,
   inputs,
-  osConfig,
   ...
 }:
 
 let
-  sessions = osConfig.gav.sessions;
   cfg = config.gav.noctalia;
   # Use the upstream palettes without installers that rewrite managed browser files.
   browserTemplate =
@@ -54,8 +52,7 @@ in
         "luciole"
         "qt"
         "umbriel"
-      ]
-      ++ lib.optional sessions.niri "niri";
+      ];
     };
     templates.community = lib.mkOption {
       description = "Enabled Noctalia community app templates.";
@@ -183,8 +180,6 @@ in
           run chmod u+w "$2"
         fi
       }
-      ${lib.optionalString sessions.mango "seedNoctalia ${inputs.dotfiles}/mango/noctalia.conf ${config.xdg.configHome}/mango/noctalia.conf"}
-      ${lib.optionalString sessions.niri "seedNoctalia ${inputs.dotfiles}/niri/noctalia.kdl ${config.xdg.configHome}/niri/noctalia.kdl"}
       seedNoctalia ${inputs.dotfiles}/ghostty/themes/noctalia ${config.xdg.configHome}/ghostty/themes/noctalia
       # Empty placeholder so Hyprland's config loads before Noctalia's first run.
       seedNoctalia ${pkgs.writeText "noctalia-lua-stub" ''

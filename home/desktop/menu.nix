@@ -40,10 +40,6 @@ let
             | [ (if bit(64) then "SUPER" else empty end), (if bit(4) then "CTRL" else empty end),
                 (if bit(8) then "ALT" else empty end), (if bit(1) then "SHIFT" else empty end), .key ]
             | "\($d)  ·  \(join(" + "))"'
-        elif [ -n "''${NIRI_SOCKET:-}" ]; then
-          exec niri msg action show-hotkey-overlay
-        else
-          sed -n 's/^bind=\([^,]*\),\([^,]*\),\(.*\)$/\3  ·  \1 + \2/p' "$HOME/.config/mango/bind.conf" | sed 's/,$//'
         fi
       }
       if [ -n "''${UMBRIEL_SOCKET:-}" ]; then

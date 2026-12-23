@@ -1,5 +1,4 @@
 # Copies my dotfiles repo into ~/.config, with a few changes NixOS needs.
-# Each change checks its target line is still there, or the build fails.
 {
   pkgs,
   lib,
@@ -10,17 +9,13 @@
 }:
 
 let
-  sessions = osConfig.gav.sessions; # which desktops are on (nixos/base/desktop.nix)
   monitors = osConfig.gav.monitors;
   configDirs = [
     "hypr"
     "ghostty"
-  ]
-  ++ lib.optional sessions.mango "mango"
-  ++ lib.optional sessions.niri "niri";
+  ];
 
   startup = import ./session-start.nix { inherit lib host osConfig; };
-  mangoSessionBootstrap = pkgs.writeShellScript "mango-session-bootstrap" (startup "mango");
   hyprSessionBootstrap = pkgs.writeShellScriptBin "hypr-session-bootstrap" (startup "hyprland");
 
   # --- Hyprland fallback ---
@@ -62,32 +57,9 @@ let
     done
     chmod -R u+w $out
 
-    # mustSed <file> <line to find> <change>: stop the build if the line is gone.
-    mustSed() {
-      grep -q -e "$2" "$1" || {
-        echo "dotfiles patch FAILED: pattern not found in $1: $2" >&2
-        exit 1
-      }
-      sed -i -e "$3" "$1"
-    }
-
-    ${lib.optionalString sessions.mango ''
-      # Mango: use the session start script.
-      mustSed $out/mango/autostart.conf \
-        '^exec_once=systemctl --user import-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP MANGO_INSTANCE_SIGNATURE$' \
-        's|^exec_once=systemctl --user import-environment .*$|exec_once=${mangoSessionBootstrap}|'
-      rm $out/mango/noctalia.conf
-      # Mango cuts config lines off at 255 characters without warning.
-      if grep -rn '.\{256,\}' $out/mango; then
-        echo "dotfiles patch FAILED: mango config line over 255 chars" >&2
-        exit 1
-      fi
-    ''}
-
     cp ${hyprFallbackConf} $out/hypr/hyprland.conf
 
     # Files Noctalia rewrites (noctalia.nix copies them in instead).
-    ${lib.optionalString sessions.niri "rm $out/niri/noctalia.kdl"}
     rm $out/ghostty/themes/noctalia
 
     # No commands from the old Noctalia v4 may be left.
@@ -123,8 +95,6 @@ in
       }
     '';
     "ghostty" = deploy "ghostty";
-    "mango" = lib.mkIf sessions.mango (deploy "mango");
-    "niri" = lib.mkIf sessions.niri (deploy "niri");
 
     # --- Autostart entries switched off ---
     # The VPN runs without its window (open Mullvad from the launcher). Signal and

@@ -1,5 +1,4 @@
-# The desktop: login screen, Hyprland (plus Umbriel, and Mango and Niri switched
-# off), file dialogs, keyring and fonts.
+# The desktop: login screen, Umbriel, Hyprland, file dialogs, keyring and fonts.
 {
   config,
   lib,
@@ -19,15 +18,6 @@ in
     # --- Umbriel ---
     # Config in home/desktop/umbriel.nix; prebuilt cache is under nix.settings below.
     programs.umbriel.enable = cfg.umbriel;
-
-    # --- Mango and Niri ---
-    programs.mango.enable = cfg.mango;
-    # Mango's session target isn't linked by its module.
-    systemd.packages = lib.mkIf cfg.mango [ config.programs.mango.package ];
-
-    programs.niri.enable = cfg.niri;
-    # Niri needs this to run X11 apps.
-    environment.systemPackages = lib.mkIf cfg.niri [ pkgs.xwayland-satellite ];
 
     # --- Hyprland ---
     # Started through the session start script in home/desktop/dotfiles.nix.

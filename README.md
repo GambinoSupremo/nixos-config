@@ -19,7 +19,6 @@ The same report is available as `health` in Ghostty. It runs only on request.
   supplies Hyprland and Ghostty settings. `home/desktop/dotfiles.nix` installs
   the Hyprland startup command. Umbriel settings live in `home/desktop/umbriel/`.
 - **Noctalia** provides the bar, shell and greeter on greetd.
-  Mango and Niri are optional sessions, currently disabled.
 - **Gaming on AMD.** Steam, gamescope and gamemode on an RX 9070 XT, a QD-OLED
   ultrawide, and a `novpn` wrapper so games can skip Mullvad.
 - **Game streaming.** Sunshine streams to Moonlight through a virtual display

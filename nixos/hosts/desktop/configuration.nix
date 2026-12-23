@@ -18,11 +18,7 @@
   gav = {
     monitors = import ./displays.nix;
 
-    sessions = {
-      umbriel = true;
-      mango = false;
-      niri = false;
-    };
+    sessions.umbriel = true;
 
     features = {
       amd.enable = true;

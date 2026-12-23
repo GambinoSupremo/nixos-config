@@ -15,14 +15,13 @@
     };
     # Sidebar pins for Luciole and Nautilus. Add them here; pinning in the app won't stick.
     gtk3.bookmarks = [
+      # Downloads, Documents and the like are always listed. Headings: home/apps/luciole.nix.
+      "file://${config.home.homeDirectory}/Documents/Personal Notes"
+      "file://${config.home.homeDirectory}/Pictures/Screenshots"
+      "file://${config.home.homeDirectory}/pCloudDrive pCloud"
       # Real folders, not smb:// links, so Luciole can delete in them.
+      "file:///mnt/nas/personal NAS"
       "file:///mnt/nas/plexmedia Plex"
-      "file:///mnt/nas/personal Personal"
-      "file://${config.home.homeDirectory}/Downloads"
-      "file://${config.home.homeDirectory}/Documents"
-      "file://${config.home.homeDirectory}/Pictures"
-      "file://${config.home.homeDirectory}/Games"
-      "file://${config.home.homeDirectory}/Projects"
     ];
   };
 

@@ -133,3 +133,7 @@ Judgment calls from the deep-cleanup pass. Pairs with dotfiles/DECISIONS.md.
 - flake.lock path-input lastModified for dotfiles looks stale even when
   content is current — narHash is what matters; don't trust the date.
   MOOT since 2026-10-07: dotfiles is a github: input (locked by rev).
+
+## 2026-12-23
+- Mango and Niri removed (options, stream scripts, dotfiles folders). Both had been
+  off since 2026-11-15; the last versions are in git history before this date.

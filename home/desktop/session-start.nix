@@ -8,7 +8,6 @@ session:
 let
   sockets = {
     hyprland = "HYPRLAND_INSTANCE_SIGNATURE";
-    mango = "MANGO_INSTANCE_SIGNATURE";
     umbriel = "UMBRIEL_SOCKET";
   };
   socket = sockets.${session};

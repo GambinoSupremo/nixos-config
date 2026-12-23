@@ -21,11 +21,7 @@ in
       side = monitorOption "side";
     };
 
-    sessions = {
-      umbriel = lib.mkEnableOption "the Umbriel session";
-      mango = lib.mkEnableOption "the Mango session";
-      niri = lib.mkEnableOption "the niri session";
-    };
+    sessions.umbriel = lib.mkEnableOption "the Umbriel session";
 
     features = {
       amd.enable = lib.mkEnableOption "AMD GPU drivers, LACT undervolting, and Wayland/Proton env";
