@@ -41,7 +41,6 @@ let
   # Which audio recordings get; read by sysmenu's record().
   recaudio = pkgs.writeShellApplication {
     name = "recaudio";
-    runtimeInputs = [ pkgs.libnotify ];
     text = ''
       state=''${XDG_STATE_HOME:-$HOME/.local/state}/recaudio
       cur=$(cat "$state" 2>/dev/null || echo Desktop)
@@ -53,7 +52,7 @@ let
         current) echo "$cur" ;;
         Desktop | Mic | Both | None)
           mkdir -p "''${state%/*}"; echo "$1" >"$state"
-          notify-send -a Recorder -t 2000 "Recording audio" "$1" ;;
+          noctalia msg osd-show volume "Audio: $1" >/dev/null ;;
         *) echo "usage: recaudio rows|current|Desktop|Mic|Both|None" >&2; exit 1 ;;
       esac
     '';

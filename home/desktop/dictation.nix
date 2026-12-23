@@ -33,7 +33,7 @@ lib.mkIf (!host.isVM) {
       output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
       output.post_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("reset"))' '';
       output.notification = {
-        on_recording_start = true;
+        on_recording_start = false; # the bar and mic popup already show it
         on_transcription = false;
       };
     };

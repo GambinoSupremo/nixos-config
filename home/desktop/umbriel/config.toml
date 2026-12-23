@@ -187,7 +187,7 @@ name = "battlenet"
 "Mod+Ctrl+h" = "spawn philips-input"
 "Mod+comma" = "spawn noctalia msg notification-invoke-latest"
 "Mod+Shift+comma" = "spawn noctalia msg notification-clear-active"
-"Mod+Ctrl+comma" = "spawn @DND@"
+"Mod+Ctrl+comma" = "spawn noctalia msg notification-dnd-toggle"
 "Mod+Shift+s" = "spawn noctalia msg screenshot-region --copy-to-clipboard --no-pipe-to-command"
 "Print" = "spawn sysmenu capture"
 # Knob press (keyd sends Numpad 3): toggle Vesktop's mic; NumLock on or off.

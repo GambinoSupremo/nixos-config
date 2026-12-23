@@ -91,7 +91,7 @@ let
           *) audio=(-a default_output) ;;
         esac
         gpu-screen-recorder "$@" "''${audio[@]}" -o "$dir/$(date +%F_%H-%M-%S).mp4" >/dev/null 2>&1 &
-        notify-send -a Recorder "Recording" "Stop it from System menu → Capture."
+        n osd-show player-record "Recording" >/dev/null
       }
       in_umbriel() { [ -n "''${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ]; }
       in_hyprland() { [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && ! in_umbriel; }

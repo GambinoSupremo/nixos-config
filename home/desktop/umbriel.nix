@@ -41,16 +41,6 @@ let
     shift
     exec "$@"
   '';
-  dnd = pkgs.writeShellScript "umbriel-dnd" ''
-    if noctalia msg notification-dnd-status | grep -qx on; then
-      noctalia msg notification-dnd-set off
-      noctalia msg notification-show "Do not disturb" off
-    else
-      noctalia msg notification-show "Do not disturb" on
-      sleep 1.6
-      noctalia msg notification-dnd-set on
-    fi
-  '';
 in
 {
   config = lib.mkIf osConfig.gav.sessions.umbriel {
@@ -60,7 +50,6 @@ in
         BOOTSTRAP = bootstrap;
         COMMS_AUTOSTART = commsAutostart;
         SUMMON = summon;
-        DND = dnd;
       }
     );
     xdg.configFile."umbriel/games.toml".text = render ./umbriel/games.toml displays;

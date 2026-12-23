@@ -49,7 +49,11 @@ custom_schedule = false
 enabled = true
 
 [notification]
-position = "top_center" # under the clock
+position = "top_right" # status popups ([osd]) sit under the clock instead
+border = true
+max_visible = 4
+show_progress_bar = false
+width = 380
 layer = "overlay"       # draw above fullscreen games and videos
 history_retention_hours = 1
 # Small pings skip bell history; chat apps break through Do Not Disturb.
@@ -128,6 +132,7 @@ filter_order = [ "ghostty", "screenshot", "satty", "recorder", "copy-text", "qr-
     show_toast = true
 
 [osd]
+position = "top_center"
 background_opacity = 0.89999997988343239
 offset_x = 8.0
 scale = 0.85000000521540642

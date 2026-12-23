@@ -26,7 +26,7 @@ let
     "spawn quick-thought" = "Quick thought in Obsidian";
     "spawn luciole" = "File manager";
     "spawn zen-beta" = "Zen browser";
-    "spawn @DND@" = "Do Not Disturb";
+    "spawn noctalia msg notification-dnd-toggle" = "Do Not Disturb";
     "spawn voxtype record start" = "Hold for dictation";
     "spawn voxtype record toggle" = "Toggle dictation";
     "spawn philips-input" = "Switch Philips input";
@@ -194,7 +194,7 @@ let
         "spawn noctalia"
         "spawn sysmenu"
         "spawn keybinds"
-        "spawn @DND@"
+        "spawn noctalia msg notification-dnd-toggle"
         "spawn systemctl"
         "session-"
         "config-"
