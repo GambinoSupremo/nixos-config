@@ -27,8 +27,8 @@ let
     "spawn luciole" = "File manager";
     "spawn zen-beta" = "Zen browser";
     "spawn noctalia msg notification-dnd-toggle" = "Do Not Disturb";
-    "spawn voxtype record start" = "Hold for dictation";
-    "spawn voxtype record toggle" = "Toggle dictation";
+    "spawn dictate start" = "Hold for dictation";
+    "spawn dictate toggle" = "Toggle dictation";
     "spawn philips-input" = "Switch Philips input";
     "spawn noctalia msg panel-toggle omerfuyar/overview:center" = "Workspace overview";
     "spawn keybinds" = "Find a keyboard shortcut";

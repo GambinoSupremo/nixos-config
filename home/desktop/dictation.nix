@@ -12,13 +12,31 @@ let
     url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
     sha256 = "1qm7zxamlvac564c3270wqqqks5wc7532q3fqi01zbfmkiq22hir";
   };
+
+  # dictate toggle|start|stop: voxtype, but it says so when no microphone is plugged in.
+  dictate = pkgs.writeShellApplication {
+    name = "dictate";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.pipewire
+    ];
+    text = ''
+      if [ "$1" != stop ] && [ "$(voxtype status)" = idle ] \
+        && ! pw-dump | jq -e 'any(.[]; .info.props?."media.class" == "Audio/Source")' >/dev/null; then
+        exec noctalia msg osd-show microphone-off "No microphone"
+      fi
+      exec voxtype record "$1"
+    '';
+  };
 in
 lib.mkIf (!host.isVM) {
+  home.packages = [ dictate ];
+
   services.voxtype = {
     enable = true;
     package = pkgs.voxtype-vulkan;
     settings = {
-      state_file = "auto"; # needed by `voxtype record toggle`
+      state_file = "auto"; # needed by `dictate toggle`
       hotkey.enabled = false; # the compositor bind does it
       osd.enabled = false; # Noctalia shows the dictating indicator
       audio.feedback = {
@@ -32,6 +50,12 @@ lib.mkIf (!host.isVM) {
       # Shortcuts are off while it types on Hyprland, in case Super is still held down.
       output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
       output.post_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("reset"))' '';
+      # dotool acts like a real keyboard; wtype garbles text in X11 apps.
+      output.driver_order = [
+        "dotool"
+        "wtype"
+        "clipboard"
+      ];
       output.notification = {
         on_recording_start = false; # the bar and mic popup already show it
         on_transcription = false;

@@ -35,7 +35,7 @@ launches = re.findall(r'^ *hl\.bind\("([^"]+)",\s*hl\.dsp\.exec_cmd\("([^"]+)"\)
 shared = {
     "ghostty", "sysmenu", "sysmenu style", "sysmenu capture", "theme", "theme next",
     "remind", "zen-beta", "zen-beta --private-window", "luciole", "zeditor",
-    "philips-input", "mullvad-exclude vesktop", "voxtype record toggle",
+    "philips-input", "mullvad-exclude vesktop", "dictate toggle",
     "noctalia msg panel-toggle launcher",
     "noctalia msg screenshot-region --copy-to-clipboard --no-pipe-to-command",
     "noctalia msg panel-toggle control-center audio",
