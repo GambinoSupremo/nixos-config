@@ -4,6 +4,7 @@
   pkgs,
   lib,
   host,
+  osConfig,
   ...
 }:
 
@@ -31,6 +32,23 @@ let
 in
 lib.mkIf (!host.isVM) {
   home.packages = [ dictate ];
+
+  # Umbriel only: the window being dictated into glows with my voice.
+  systemd.user.services.dictation-glow = lib.mkIf osConfig.gav.sessions.umbriel {
+    Unit = {
+      Description = "Glow on the window being dictated into";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+      ConditionEnvironment = "UMBRIEL_SOCKET";
+    };
+    Service = {
+      Environment = "PATH=${lib.makeBinPath [ osConfig.programs.umbriel.package ]}";
+      ExecStart = "${lib.getExe pkgs.python3} -I ${./dictation/glow.py}";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 
   services.voxtype = {
     enable = true;

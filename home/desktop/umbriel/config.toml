@@ -357,3 +357,9 @@ default_output = "@MAIN_DISPLAY@"
 [[window_rule]]
 match.app_id = '^com\.ghostty\.screensaver\.philips$'
 default_output = "@SIDE_DISPLAY@"
+
+# Glow on the window being dictated into; dictation-glow.service turns it on.
+[effects.preset.dictation]
+kind = "window"
+shader = "@DICTATION_GLOW@"
+palette = true

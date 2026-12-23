@@ -49,6 +49,7 @@ in
       // {
         BOOTSTRAP = bootstrap;
         COMMS_AUTOSTART = commsAutostart;
+        DICTATION_GLOW = "${./dictation/glow.glsl}";
         SUMMON = summon;
       }
     );

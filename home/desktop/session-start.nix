@@ -37,6 +37,7 @@ in
   ${lib.optionalString (!host.isVM) ''
     systemctl --user restart game-dnd.service || true
     systemctl --user ${if session == "hyprland" then "stop" else "restart"} vesktop-ptt.service || true
+    ${lib.optionalString umbriel "systemctl --user restart dictation-glow.service || true"}
     ${lib.optionalString features.battlenetAutostart.enable "systemctl --user start --no-block battlenet-background.service"}
   ''}
 ''
