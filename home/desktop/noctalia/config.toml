@@ -22,7 +22,6 @@ scale = 0.90000000596046448
 thickness = 26
 shadow = false
 contact_shadow = false
-[config]
 
 [calendar]
 enabled = true
@@ -45,50 +44,6 @@ type = "notification"
 # Night light follows the real sunset/sunrise for the auto-located city.
 [location]
 custom_schedule = false
-
-[lockscreen_widgets]
-enabled = false
-schema_version = 2
-widget_order = [ "lockscreen-login-box@DP-4", "lockscreen-login-box@DP-3" ]
-
-    [lockscreen_widgets.grid]
-    cell_size = 16
-    major_interval = 4
-    visible = true
-
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
-    box_height = 0.0
-    box_width = 0.0
-    cx = 1920.0
-    cy = 2037.0
-    output = "DP-3"
-    rotation = 0.0
-    type = "login_box"
-
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
-        background_color = "surface_container"
-        background_opacity = 0.88
-        background_radius = 12.0
-        input_opacity = 1.0
-        input_radius = 6.0
-        show_login_button = true
-
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-4"]
-    box_height = 0.0
-    box_width = 0.0
-    cx = 1720.0
-    cy = 1317.0
-    output = "DP-4"
-    rotation = 0.0
-    type = "login_box"
-
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-4".settings]
-        background_color = "surface_container"
-        background_opacity = 0.88
-        background_radius = 12.0
-        input_opacity = 1.0
-        input_radius = 6.0
-        show_login_button = true
 
 [nightlight]
 enabled = true
@@ -313,15 +268,6 @@ directory = "/home/gav/Pictures/themes"
     path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
 
     [wallpaper.monitors.DP-2]
-    path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
-
-    [wallpaper.monitors.DP-3]
-    path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
-
-    [wallpaper.monitors.DP-4]
-    path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
-
-    [wallpaper.monitors.WAYLAND-1]
     path = "/home/gav/Pictures/themes/gruvbox/a_painting_of_a_man_with_a_dripping_face.jpg"
 
 [weather]

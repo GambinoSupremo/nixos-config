@@ -255,23 +255,6 @@ in
           if pid not in enabled:
               subprocess.run([noctalia, "msg", "plugins", "enable", pid], check=False, stdout=subprocess.DEVNULL)
 
-      # One-time bar placement: custom workspaces widget + Bongo Cat beside clock.
-      import os
-      bar_stamp = os.path.expanduser("~/.cache/noctalia-bar-ws-cat-migrated")
-      if not os.path.exists(bar_stamp):
-          start = get_toml("bar.default.start") or []
-          center = get_toml("bar.default.center") or []
-          end = get_toml("bar.default.end") or []
-          if "workspaces" in start and "gav/workspaces:workspaces" not in start:
-              start = ["gav/workspaces:workspaces" if x == "workspaces" else x for x in start]
-              set_val("bar.default.start", toml_list(start))
-          if "cat" not in (start + center + end):
-              idx = center.index("clock") + 1 if "clock" in center else len(center)
-              center = center[:idx] + ["cat"] + center[idx:]
-              set_val("bar.default.center", toml_list(center))
-          os.makedirs(os.path.dirname(bar_stamp), exist_ok=True)
-          open(bar_stamp, "w").close()
-
       changed_templates = False
       for key, field in [
           ("theme.templates.builtin_ids", "builtinTemplates"),
