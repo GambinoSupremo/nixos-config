@@ -89,7 +89,7 @@ docs/                notes on why things are the way they are
 | Shortcut list and key names | `home/desktop/shortcuts.nix`, `home/desktop/umbriel/shortcut-list.nix` |
 | Menu sections and order | `home/desktop/menu/`, `home/desktop/menu-entries.nix` |
 | GTK, Qt, cursor, Nautilus sidebar | `home/theming/gtk-cursor.nix` |
-| Themes (palette + wallpapers) | `home/theming/theme.nix`, `home/theming/palettes/` |
+| Themes (palette, wallpapers, window style, font) | `home/theming/theme-list.nix`, `home/theming/palettes/` |
 | Coding font | the `font` command, list in `home/theming/font-list.nix` |
 | Browser, search, privacy | `home/apps/zen.nix` |
 | Web apps | `home/apps/webapps.nix` |

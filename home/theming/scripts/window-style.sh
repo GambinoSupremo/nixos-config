@@ -35,4 +35,7 @@ noctalia msg config-set bar.default.font_weight "$weight" >/dev/null
 noctalia msg config-set shell.corner_radius_scale "$corners" >/dev/null
 noctalia msg config-set shell.panel.transparency_mode "'$glass'" >/dev/null
 noctalia msg config-set shell.panel.shadow "$shadow" >/dev/null
+# The current theme keeps a style you pick yourself.
+[[ -z ${FROM_THEME:-} ]] || exit 0
+theme remember style "$1"
 notify-send -a Theme "Window style" "${1^}"

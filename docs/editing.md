@@ -37,6 +37,7 @@ the thing already exists and everywhere it is used.
 | Add a switch | Define it in `nixos/base/options.nix`, turn it on in `nixos/hosts/desktop/configuration.nix`, wrap the module in `lib.mkIf` |
 | Change a key | `home/desktop/umbriel/config.toml` and `~/Projects/dotfiles/hypr/bind.lua`. A new action also needs a name in `home/desktop/umbriel/shortcut-list.nix` |
 | Replace a monitor | `nixos/hosts/desktop/displays.nix` (names from `umbriel outputs`), then size and position in `umbriel/config.toml`, `home/desktop/dotfiles.nix` and `hypr/monitor.lua`. The `ultrawide` command in `gaming.nix` and `limine-wallpaper.nix` hold sizes too |
+| Change what a theme sets | `home/theming/theme-list.nix`: palette, wallpapers, window style and font. Picking a font or style yourself is remembered for the current theme; `theme reset` undoes that |
 | Change the coding font | Run `font`. The one in `noctalia/config.toml` only applies to a new install |
 | Remove an app | Search as above and clear every match. Its data stays in your home folder |
 

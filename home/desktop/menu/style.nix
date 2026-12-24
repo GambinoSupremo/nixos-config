@@ -3,7 +3,7 @@
     id = "style";
     title = "Style";
     glyph = "palette";
-    sub = "Window style, theme, font and wallpaper";
+    sub = "Theme, window style, font and wallpaper";
   }
   {
     id = "style.preview";
@@ -30,7 +30,7 @@
     id = "style.theme";
     title = "Theme";
     glyph = "brush";
-    sub = "Dark and light themes";
+    sub = "Colors, wallpaper, window style and font together";
   }
   {
     id = "style.theme.dark";
@@ -66,6 +66,13 @@
     title = "Font";
     glyph = "typography";
     list = "font";
+  }
+  {
+    id = "style.reset";
+    title = "Reset theme's look";
+    glyph = "restore";
+    sub = "Back to the theme's own window style and font";
+    run = "theme reset";
   }
   {
     id = "style.wallpaper";

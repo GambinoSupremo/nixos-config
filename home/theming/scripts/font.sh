@@ -34,6 +34,9 @@ apply() {
 
   mkdir -p "${state%/*}"
   echo "$1" >"$state"
+  # The current theme keeps a font you pick yourself.
+  [ -z "${FROM_THEME:-}" ] || return 0
+  theme remember font "$1"
   notify-send -a Font -t 2000 -i "$FONT_PREVIEWS/$1.png" "Font" "$1"
 }
 

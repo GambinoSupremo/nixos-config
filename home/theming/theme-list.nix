@@ -1,5 +1,6 @@
 # Built-in, community and custom themes for the `theme` command.
-# Each entry pairs a Noctalia palette with a wallpaper folder under ~/Pictures.
+# Each entry is a Noctalia palette, a wallpaper folder under ~/Pictures, a window
+# style (soft or sharp) and a font from font-list.nix.
 [
   {
     name = "Wallpaper";
@@ -7,6 +8,8 @@
     source = "wallpaper";
     palette = "m3-content";
     dir = "themes";
+    style = "soft";
+    font = "JetBrains Mono";
   }
   {
     name = "Gruvbox";
@@ -14,6 +17,8 @@
     source = "builtin";
     palette = "Gruvbox";
     dir = "themes/gruvbox";
+    style = "soft";
+    font = "Hack";
   }
   {
     name = "Everforest";
@@ -21,6 +26,8 @@
     source = "community";
     palette = "Everforest";
     dir = "themes/everforest";
+    style = "soft";
+    font = "Commit Mono";
   }
   {
     name = "Nord";
@@ -28,6 +35,8 @@
     source = "builtin";
     palette = "Nord";
     dir = "themes/nord";
+    style = "soft";
+    font = "JetBrains Mono";
   }
   {
     name = "Catppuccin";
@@ -35,6 +44,8 @@
     source = "builtin";
     palette = "Catppuccin";
     dir = "themes/catppuccin";
+    style = "soft";
+    font = "Cascadia Mono";
   }
   {
     name = "Tokyo Night";
@@ -42,6 +53,8 @@
     source = "builtin";
     palette = "Tokyo-Night";
     dir = "themes/tokyo-night";
+    style = "soft";
+    font = "JetBrains Mono";
   }
   {
     name = "Kanagawa";
@@ -49,6 +62,8 @@
     source = "builtin";
     palette = "Kanagawa";
     dir = "themes/kanagawa";
+    style = "soft";
+    font = "Victor Mono";
   }
   {
     name = "Rosé Pine";
@@ -56,6 +71,8 @@
     source = "builtin";
     palette = "Rosé Pine";
     dir = "themes/rose-pine";
+    style = "soft";
+    font = "Victor Mono";
   }
   {
     name = "Dracula";
@@ -63,6 +80,8 @@
     source = "builtin";
     palette = "Dracula";
     dir = "themes/dracula";
+    style = "soft";
+    font = "Fira Code";
   }
   {
     name = "Ayu";
@@ -70,6 +89,8 @@
     source = "builtin";
     palette = "Ayu";
     dir = "themes/ayu";
+    style = "soft";
+    font = "Commit Mono";
   }
   {
     name = "Eldritch";
@@ -77,6 +98,8 @@
     source = "builtin";
     palette = "Eldritch";
     dir = "themes/eldritch";
+    style = "soft";
+    font = "Fira Code";
   }
   {
     name = "Solarized";
@@ -84,6 +107,8 @@
     source = "community";
     palette = "Solarized";
     dir = "themes/solarized";
+    style = "soft";
+    font = "Meslo";
   }
   {
     name = "Anduril Bluechip";
@@ -91,6 +116,8 @@
     source = "custom";
     palette = "Anduril-Bluechip";
     dir = "themes/anduril-bluechip";
+    style = "sharp";
+    font = "Geist Mono";
   }
   {
     name = "Ethereal";
@@ -98,6 +125,8 @@
     source = "custom";
     palette = "Ethereal";
     dir = "themes/ethereal";
+    style = "soft";
+    font = "Commit Mono";
   }
   {
     name = "Starship";
@@ -105,6 +134,8 @@
     source = "custom";
     palette = "Starship";
     dir = "themes/starship";
+    style = "soft";
+    font = "Cascadia Mono";
   }
   {
     name = "Jade Horse";
@@ -112,6 +143,8 @@
     source = "custom";
     palette = "Jade-Horse";
     dir = "themes/jade-horse";
+    style = "soft";
+    font = "Iosevka";
   }
   {
     name = "Retro-82";
@@ -119,6 +152,8 @@
     source = "custom";
     palette = "Retro-82";
     dir = "themes/retro-82";
+    style = "sharp";
+    font = "Departure Mono";
   }
   {
     name = "Solitude";
@@ -126,6 +161,8 @@
     source = "custom";
     palette = "Solitude";
     dir = "themes/solitude";
+    style = "soft";
+    font = "Geist Mono";
   }
   {
     name = "Hackerman";
@@ -133,6 +170,8 @@
     source = "custom";
     palette = "Hackerman";
     dir = "themes/hackerman";
+    style = "sharp";
+    font = "Iosevka";
   }
   {
     name = "Last Horizon";
@@ -140,6 +179,8 @@
     source = "custom";
     palette = "Last-Horizon";
     dir = "themes/last-horizon";
+    style = "soft";
+    font = "Geist Mono";
   }
   {
     name = "Lumon";
@@ -147,6 +188,8 @@
     source = "custom";
     palette = "Lumon";
     dir = "themes/lumon";
+    style = "sharp";
+    font = "Bitstream Vera";
   }
   {
     name = "Matte Black";
@@ -154,6 +197,8 @@
     source = "custom";
     palette = "Matte-Black";
     dir = "themes/matte-black";
+    style = "sharp";
+    font = "JetBrains Mono";
   }
   {
     name = "Miasma";
@@ -161,6 +206,8 @@
     source = "custom";
     palette = "Miasma";
     dir = "themes/miasma";
+    style = "soft";
+    font = "Iosevka";
   }
   {
     name = "Ristretto";
@@ -168,6 +215,8 @@
     source = "custom";
     palette = "Ristretto";
     dir = "themes/ristretto";
+    style = "soft";
+    font = "Cascadia Mono";
   }
   {
     name = "Vantablack";
@@ -175,6 +224,8 @@
     source = "custom";
     palette = "Vantablack";
     dir = "themes/vantablack";
+    style = "sharp";
+    font = "Geist Mono";
   }
   {
     name = "Catppuccin Latte";
@@ -182,6 +233,8 @@
     source = "custom";
     palette = "Catppuccin-Latte";
     dir = "themes/catppuccin-latte";
+    style = "soft";
+    font = "Cascadia Mono";
   }
   {
     name = "Lupine";
@@ -189,6 +242,8 @@
     source = "custom";
     palette = "Lupine";
     dir = "themes/lupine";
+    style = "soft";
+    font = "Commit Mono";
   }
   {
     name = "Flexoki Light";
@@ -196,6 +251,8 @@
     source = "custom";
     palette = "Flexoki-Light";
     dir = "themes/flexoki-light";
+    style = "soft";
+    font = "Iosevka";
   }
   {
     name = "White";
@@ -203,5 +260,7 @@
     source = "custom";
     palette = "White";
     dir = "themes/white";
+    style = "sharp";
+    font = "Geist Mono";
   }
 ]

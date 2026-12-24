@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Switch themes (palette + wallpapers) and run onThemeChange hooks.
+# Switch themes (palette, wallpapers, window style, font) and run onThemeChange hooks.
 # Inputs from runtimeEnv: THEMES_LIST, THEME_THUMBS, THEME_HOOKS_FILE.
 
 themes="$THEMES_LIST"
@@ -19,6 +19,48 @@ mode_of() {
   m=$(field "$1" 2)
   echo "${m:-dark}"
 }
+# Window style and font picked while a theme was on: name|style|font.
+looks="$sdir/theme-looks"
+look_of() {
+  local style="" font="" own_style="" own_font=""
+  IFS='|' read -r _ _ _ _ _ style font <<<"$(row_of "$1")"
+  IFS='|' read -r _ own_style own_font <<<"$(awk -F'|' -v n="$1" '$1 == n' "$looks" 2>/dev/null)"
+  # Themes from GitHub links come without either.
+  style=${own_style:-${style:-soft}}
+  font=${own_font:-${font:-JetBrains Mono}}
+  echo "$style|$font"
+}
+# Rewrite the current theme's saved row; empty style and font drop it.
+save_look() {
+  local name tmp
+  name=$(current)
+  tmp=$(mktemp "$looks.XXXXXX")
+  awk -F'|' -v n="$name" '$1 != n' "$looks" >"$tmp" 2>/dev/null || true
+  [ -z "$1$2" ] || echo "$name|$1|$2" >>"$tmp"
+  mv "$tmp" "$looks"
+}
+remember() {
+  local style="" font=""
+  IFS='|' read -r _ style font <<<"$(awk -F'|' -v n="$(current)" '$1 == n' "$looks" 2>/dev/null)"
+  case "$1" in
+    style) style=$2 ;;
+    font) font=$2 ;;
+    *) return 1 ;;
+  esac
+  save_look "$style" "$font"
+}
+# FROM_THEME keeps these two quiet and stops them saving the choice again.
+apply_look() {
+  local style font
+  IFS='|' read -r style font <<<"$(look_of "$1")"
+  if [ "$(window-style current)" != "$style" ]; then
+    FROM_THEME=1 window-style "$style" 9>&- || notify-send -a Theme "$1" "Couldn't switch to $style windows."
+  fi
+  if [ "$(font current)" != "$font" ]; then
+    FROM_THEME=1 font "$font" 9>&- || notify-send -a Theme "$1" "Couldn't switch the font to $font."
+  fi
+}
+
 other() { [ "$1" = dark ] && echo light || echo dark; }
 
 apply() {
@@ -28,7 +70,7 @@ apply() {
     echo "unknown theme: $1" >&2
     exit 1
   }
-  IFS='|' read -r name mode source palette dir <<<"$line"
+  IFS='|' read -r name mode source palette dir _ <<<"$line"
   dir="$HOME/Pictures/$dir"
   noctalia msg theme-mode-set "$mode" >/dev/null
   noctalia msg color-scheme-set "$source" "$palette" >/dev/null
@@ -40,6 +82,7 @@ apply() {
   fi
   echo "$name" >"$state"
   echo "$name" >"$sdir/theme-last-$mode"
+  apply_look "$name"
   [ -n "${THEME_NOTIFY:-}" ] && notify-send -a Theme -t 2000 "Theme" "$name"
   export THEME_NAME="$name" THEME_MODE="$mode" THEME_SOURCE="$source" THEME_PALETTE="$palette" THEME_DIR="$dir"
   # shellcheck source=/dev/null
@@ -66,7 +109,7 @@ toggle() {
 
 # Menu rows: name, subtitle, thumbnail. Optional mode filter (dark|light).
 rows() {
-  local filter="${1:-}" cur m name mode dir sub thumb t
+  local filter="${1:-}" cur m name mode dir sub look thumb t
   cur=$(current)
   m=$(mode_of "$cur")
   {
@@ -77,14 +120,12 @@ rows() {
       awk -F'|' -v m="$m" '$2 != m' <<<"$themes"
     fi
   } |
-    while IFS='|' read -r name mode _ _ dir; do
-      if [ -n "$filter" ]; then
-        sub=""
-        [ "$name" = "$cur" ] && sub="Current"
-      else
-        sub=${mode^}
-        [ "$name" = "$cur" ] && sub="$sub · current"
-      fi
+    while IFS='|' read -r name mode _ _ dir _; do
+      look=$(look_of "$name")
+      sub="${look/|/ · }"
+      sub=${sub^}
+      [ -n "$filter" ] || sub="${mode^} · $sub"
+      [ "$name" = "$cur" ] && sub="$sub · current"
       thumb=""
       for t in "$added_thumbs/${dir##*/}.png" "$thumbs/${dir##*/}.png"; do
         [ -e "$t" ] && thumb=$t && break
@@ -111,6 +152,11 @@ case "${1:-}" in
     exec theme-install "$@"
     ;;
   check) exec theme-check ;;
+  # Called by `font` and `window-style`: theme remember font|style VALUE
+  remember)
+    remember "${2:-}" "${3:-}"
+    exit
+    ;;
   "") exec sysmenu style.theme ;;
 esac
 
@@ -122,5 +168,10 @@ case "${1:-}" in
   next) step 1 ;;
   prev) step -1 ;;
   toggle) toggle ;;
+  reset)
+    save_look "" ""
+    apply_look "$(current)"
+    notify-send -a Theme -t 2000 "$(current)" "Back to its own window style and font."
+    ;;
   *) apply "$*" ;;
 esac

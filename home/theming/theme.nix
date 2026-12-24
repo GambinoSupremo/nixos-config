@@ -1,5 +1,5 @@
-# The `theme` command (`theme check` finds apps that didn't follow): each theme is a color palette plus a wallpaper folder
-# in ~/Pictures/themes. The list is theme-list.nix; modules can hook changes.
+# The `theme` command: colors, wallpapers, window style and font in one switch.
+# The list is theme-list.nix; `theme check` finds apps that didn't follow.
 {
   config,
   lib,
@@ -18,6 +18,18 @@ let
   missingPalettes = map (t: t.palette) (
     builtins.filter (
       t: t.source == "custom" && !(builtins.elem "${t.palette}.json" paletteFiles)
+    ) themeList
+  );
+
+  fontNames = map (f: f.name) (import ./font-list.nix pkgs);
+  badLooks = map (t: t.name) (
+    builtins.filter (
+      t:
+      !(builtins.elem t.style [
+        "soft"
+        "sharp"
+      ])
+      || !(builtins.elem t.font fontNames)
     ) themeList
   );
 
@@ -62,7 +74,7 @@ let
     ];
     runtimeEnv = {
       THEMES_LIST = lib.concatMapStringsSep "\n" (
-        t: "${t.name}|${t.mode}|${t.source}|${t.palette}|${t.dir}"
+        t: "${t.name}|${t.mode}|${t.source}|${t.palette}|${t.dir}|${t.style}|${t.font}"
       ) themeList;
       THEME_THUMBS = "${thumbs}";
       THEME_HOOKS_FILE = "${themeHooksFile}";
@@ -111,6 +123,10 @@ in
       {
         assertion = missingPalettes == [ ];
         message = "theme-list.nix references missing custom palettes: ${lib.concatStringsSep ", " missingPalettes}";
+      }
+      {
+        assertion = badLooks == [ ];
+        message = "theme-list.nix has an unknown window style or font for: ${lib.concatStringsSep ", " badLooks}";
       }
     ];
 

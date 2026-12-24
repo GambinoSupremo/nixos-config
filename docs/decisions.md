@@ -149,3 +149,5 @@ Judgment calls from the deep-cleanup pass. Pairs with dotfiles/DECISIONS.md.
   and sync. House style and recipes are in docs/editing.md.
 - A stream now refuses to start when its virtual screen can't be made, instead of
   streaming the real monitor.
+- Themes also set the window style and font. A font or style picked by hand is
+  remembered for that theme, rather than being overwritten at the next switch.
