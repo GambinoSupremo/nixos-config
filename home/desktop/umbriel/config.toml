@@ -111,9 +111,8 @@ center_underfull_strip = false
 mode = "3440x1440@174"
 position = [0, 0]
 scale = 1.0
-# Like Hyprland: 1-3 always there, more appear when used.
-workspaces = "dynamic"
-min_workspaces = 3
+# Fixed so numbers never shift: 1 free, 2 games, 3 projects, 4 spare.
+workspaces = 4
 cyclic_workspaces = false
 workspace_axis = "vertical"
 vrr = "disabled"
@@ -125,7 +124,7 @@ sdr_white = 160
 mode = "3840x2160@60"
 position = [3440, 0]
 scale = 1.5
-# Fixed 1-3: dynamic drops an empty 1 and renumbers, so comms (2) showed as 1.
+# Fixed too: 1 free, 2 comms, 3 free. Dynamic drops an empty one and renumbers.
 workspaces = 3
 cyclic_workspaces = false
 workspace_axis = "vertical"
