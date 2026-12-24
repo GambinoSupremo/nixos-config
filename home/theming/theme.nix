@@ -142,6 +142,16 @@ in
       wallpaper-import
     ];
 
+    # Typing "theme" in the launcher opens the theme list, once the launcher has closed.
+    xdg.desktopEntries.theme = {
+      name = "Theme";
+      comment = "Colors, wallpaper, window style and font together";
+      exec = "${pkgs.writeShellScript "theme-open" "sleep 0.3; exec theme"}";
+      icon = "preferences-desktop-theme";
+      categories = [ "Settings" ];
+      settings.Keywords = "style;colors;look;appearance;";
+    };
+
     # Keep one staging subfolder per theme in ~/Pictures/wallpaper-inbox.
     home.activation.wallpaperInbox = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       for slug in ${lib.escapeShellArgs themeSlugs}; do
