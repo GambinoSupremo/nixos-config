@@ -111,8 +111,8 @@ center_underfull_strip = false
 mode = "3440x1440@174"
 position = [0, 0]
 scale = 1.0
-# Fixed so numbers never shift: 1 free, 2 games, 3 projects, 4 spare.
-workspaces = 4
+# Fixed so numbers never shift: 1 free, 2 games, 3 projects.
+workspaces = 3
 cyclic_workspaces = false
 workspace_axis = "vertical"
 vrr = "disabled"
