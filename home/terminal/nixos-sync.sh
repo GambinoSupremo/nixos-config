@@ -189,7 +189,11 @@ preflight() {
     ok "Switched from '$branch' to main"
   fi
   before=$(git rev-parse HEAD)
-  quiet git pull --ff-only || die "git pull --ff-only failed (main and origin have diverged?). Fix it by hand."
+  # Not `git pull`: it fails when another program fetches at the same moment.
+  quiet git fetch origin || { sleep 2; quiet git fetch origin; } ||
+    die "Couldn't reach GitHub. Nothing was changed; try again in a moment."
+  quiet git merge --ff-only origin/main ||
+    die "main and origin/main have diverged. Nothing was changed; fix it by hand."
   if [[ "$(git rev-parse HEAD)" == "$before" ]]; then
     ok "main is up to date with origin"
   else
