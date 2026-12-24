@@ -1,9 +1,9 @@
 # Copies my dotfiles repo into ~/.config, with a few changes NixOS needs.
 {
+  config,
   pkgs,
   lib,
   inputs,
-  host,
   osConfig,
   ...
 }:
@@ -15,7 +15,7 @@ let
     "ghostty"
   ];
 
-  startup = import ./session-start.nix { inherit lib host osConfig; };
+  startup = import ./session-start.nix { inherit lib osConfig; };
   hyprSessionBootstrap = pkgs.writeShellScriptBin "hypr-session-bootstrap" (startup "hyprland");
 
   # --- Hyprland fallback ---
@@ -24,7 +24,7 @@ let
   hyprFallbackConf = pkgs.writeText "hyprland.conf" (
     "\n"
     + ''
-      source = optional:/home/gav/.config/hypr/noctalia/noctalia-colors.conf
+      source = optional:${config.xdg.configHome}/hypr/noctalia/noctalia-colors.conf
 
       # Monitors are matched by name because the port numbers change.
       # The last line catches any other screen.

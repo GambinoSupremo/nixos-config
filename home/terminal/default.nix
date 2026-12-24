@@ -4,5 +4,6 @@
     ./starship.nix # prompt
     ./git.nix # git and SSH
     ./editors.nix # Neovim
+    ./usb.nix # iso2usb, format-drive
   ];
 }

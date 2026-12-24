@@ -4,7 +4,7 @@
   pkgs,
   lib,
   config,
-  host,
+  osConfig,
   ...
 }:
 
@@ -22,7 +22,7 @@ let
     '';
   };
 in
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.sync.enable {
   home.packages = [ game-log ];
 
   systemd.user.services.game-log = {

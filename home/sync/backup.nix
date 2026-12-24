@@ -3,7 +3,7 @@
 {
   pkgs,
   lib,
-  host,
+  osConfig,
   ...
 }:
 
@@ -117,7 +117,7 @@ let
     hc_ping ""
   '';
 in
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.sync.enable {
   home.packages = [ setup ];
 
   systemd.user.services.nas-backup = {

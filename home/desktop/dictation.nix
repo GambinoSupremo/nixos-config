@@ -3,12 +3,13 @@
 {
   pkgs,
   lib,
-  host,
   osConfig,
   ...
 }:
 
 let
+  enabled = osConfig.gav.features.dictation.enable;
+
   model = pkgs.fetchurl {
     url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
     sha256 = "1qm7zxamlvac564c3270wqqqks5wc7532q3fqi01zbfmkiq22hir";
@@ -30,64 +31,75 @@ let
     '';
   };
 in
-lib.mkIf (!host.isVM) {
-  home.packages = [ dictate ];
+lib.mkMerge [
+  # Off: the keys stay bound, so say why nothing happens.
+  (lib.mkIf (!enabled) {
+    home.packages = [
+      (pkgs.writeShellScriptBin "dictate" ''
+        [ "$1" = stop ] || exec noctalia msg osd-show microphone-off "Dictation is off"
+      '')
+    ];
+  })
 
-  # Umbriel only: the window being dictated into glows with my voice.
-  systemd.user.services.dictation-glow = lib.mkIf osConfig.gav.sessions.umbriel {
-    Unit = {
-      Description = "Glow on the window being dictated into";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-      ConditionEnvironment = "UMBRIEL_SOCKET";
-    };
-    Service = {
-      Environment = "PATH=${lib.makeBinPath [ osConfig.programs.umbriel.package ]}";
-      ExecStart = "${lib.getExe pkgs.python3} -I ${./dictation/glow.py}";
-      Restart = "on-failure";
-      RestartSec = 2;
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
+  (lib.mkIf enabled {
+    home.packages = [ dictate ];
 
-  services.voxtype = {
-    enable = true;
-    package = pkgs.voxtype-vulkan;
-    settings = {
-      state_file = "auto"; # needed by `dictate toggle`
-      hotkey.enabled = false; # the compositor bind does it
-      osd.enabled = false; # Noctalia shows the dictating indicator
-      audio.feedback = {
-        enabled = true;
-        theme = "subtle";
+    # Umbriel only: the window being dictated into glows with my voice.
+    systemd.user.services.dictation-glow = lib.mkIf osConfig.gav.sessions.umbriel {
+      Unit = {
+        Description = "Glow on the window being dictated into";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+        ConditionEnvironment = "UMBRIEL_SOCKET";
       };
-      whisper = {
-        model = "${model}";
-        language = "en";
+      Service = {
+        Environment = "PATH=${lib.makeBinPath [ osConfig.programs.umbriel.package ]}";
+        ExecStart = "${lib.getExe pkgs.python3} -I ${./dictation/glow.py}";
+        Restart = "on-failure";
+        RestartSec = 2;
       };
-      # Shortcuts are off while it types on Hyprland, in case Super is still held down.
-      output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
-      output.post_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("reset"))' '';
-      # dotool acts like a real keyboard; wtype garbles text in X11 apps.
-      output.driver_order = [
-        "dotool"
-        "wtype"
-        "clipboard"
-      ];
-      output.notification = {
-        on_recording_start = false; # the bar and mic popup already show it
-        on_transcription = false;
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    services.voxtype = {
+      enable = true;
+      package = pkgs.voxtype-vulkan;
+      settings = {
+        state_file = "auto"; # needed by `dictate toggle`
+        hotkey.enabled = false; # the compositor bind does it
+        osd.enabled = false; # Noctalia shows the dictating indicator
+        audio.feedback = {
+          enabled = true;
+          theme = "subtle";
+        };
+        whisper = {
+          model = "${model}";
+          language = "en";
+        };
+        # Shortcuts are off while it types on Hyprland, in case Super is still held down.
+        output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
+        output.post_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("reset"))' '';
+        # dotool acts like a real keyboard; wtype garbles text in X11 apps.
+        output.driver_order = [
+          "dotool"
+          "wtype"
+          "clipboard"
+        ];
+        output.notification = {
+          on_recording_start = false; # the bar and mic popup already show it
+          on_transcription = false;
+        };
       };
     };
-  };
-  # The service needs sh and hyprctl on its PATH for the two commands above.
-  systemd.user.services.voxtype.Service.Environment = lib.mkForce [
-    "PATH=${
-      lib.makeBinPath [
-        pkgs.coreutils
-        pkgs.which
-      ]
-    }:/run/current-system/sw/bin"
-    "XDG_RUNTIME_DIR=%t"
-  ];
-}
+    # The service needs sh and hyprctl on its PATH for the two commands above.
+    systemd.user.services.voxtype.Service.Environment = lib.mkForce [
+      "PATH=${
+        lib.makeBinPath [
+          pkgs.coreutils
+          pkgs.which
+        ]
+      }:/run/current-system/sw/bin"
+      "XDG_RUNTIME_DIR=%t"
+    ];
+  })
+]

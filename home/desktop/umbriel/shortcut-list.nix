@@ -143,7 +143,7 @@ let
         "spawn playerctl"
         "spawn wpctl"
         "spawn vesktop-mic"
-        "spawn voxtype"
+        "spawn dictate"
         "spawn noctalia msg panel-toggle control-center"
       ]
     then
@@ -195,7 +195,6 @@ let
         "spawn noctalia"
         "spawn sysmenu"
         "spawn keybinds"
-        "spawn noctalia msg notification-dnd-toggle"
         "spawn systemctl"
         "session-"
         "config-"

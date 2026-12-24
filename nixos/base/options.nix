@@ -25,10 +25,12 @@ in
 
     features = {
       amd.enable = lib.mkEnableOption "AMD GPU drivers, LACT undervolting, and Wayland/Proton env";
-      gaming.enable = lib.mkEnableOption "Steam, gamescope, GameMode, scx_bpfland, and game tools";
+      gaming.enable = lib.mkEnableOption "Steam, gamescope, GameMode, scx_bpfland, and the game helpers in home/gaming";
       streaming.enable = lib.mkEnableOption "Sunshine and Steam Remote Play virtual-display streaming";
       tuning.enable = lib.mkEnableOption "zram, ananicy-cpp, and low-priority Nix builds";
       espanso.enable = lib.mkEnableOption "Espanso Wayland text expansion";
+      dictation.enable = lib.mkEnableOption "speech to text on Super+D (home/desktop/dictation.nix)";
+      sync.enable = lib.mkEnableOption "NAS backup, pCloud, homelab alerts, and game and Kobo logs (home/sync)";
       battlenetAutostart.enable = lib.mkEnableOption "Battle.net background sign-in at login";
     };
   };

@@ -3,7 +3,7 @@
 {
   pkgs,
   lib,
-  host,
+  osConfig,
   ...
 }:
 
@@ -40,7 +40,7 @@ let
     mv "$out.tmp" "$out"
   '';
 in
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.sync.enable {
   home.activation.nasCredentials = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run ${write}
   '';

@@ -31,6 +31,8 @@
       streaming.enable = true; # Sunshine + Steam Remote Play
       tuning.enable = true; # zram, process priorities, low-priority builds
       espanso.enable = true; # :emoji: text expansion
+      dictation.enable = true; # speech to text on Super+D
+      sync.enable = true; # NAS backup, pCloud, homelab alerts, game and Kobo logs
       battlenetAutostart.enable = false; # flip to true to sign Battle.net in at login
     };
   };

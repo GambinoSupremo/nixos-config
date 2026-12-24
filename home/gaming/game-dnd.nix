@@ -5,7 +5,6 @@
   lib,
   pkgs,
   osConfig,
-  host,
   ...
 }:
 
@@ -26,7 +25,7 @@ let
     }
   );
 in
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.gaming.enable {
   systemd.user.services.game-dnd = {
     Unit = {
       Description = "Enable Do Not Disturb while a fullscreen game is open";

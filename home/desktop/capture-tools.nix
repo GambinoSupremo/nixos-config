@@ -1,23 +1,9 @@
-# Screen helpers used by the System menu and keys: zoom, OCR, webcam bubble,
+# Capture helpers used by the System menu: OCR, webcam bubble,
 # recording audio choice, recording cleanup and file shrink/convert.
 { pkgs, ... }:
 
 let
   pickFile = builtins.readFile ./capture-tools/pick-file.sh;
-
-  zoom = pkgs.writeShellApplication {
-    name = "zoom";
-    runtimeInputs = [ pkgs.jq ];
-    text = ''
-      cur=$(hyprctl getoption cursor:zoom_factor -j | jq '.float')
-      case "''${1:-in}" in
-        in) new=$(jq -n "[$cur * 1.5, 8] | min") ;;
-        out) new=$(jq -n "[$cur / 1.5, 1] | max") ;;
-        *) new=1 ;;
-      esac
-      hyprctl eval "hl.config({ cursor = { zoom_factor = $new } })" >/dev/null
-    '';
-  };
 
   ocr = pkgs.writeShellApplication {
     name = "ocr";
@@ -94,16 +80,6 @@ let
     text = pickFile + builtins.readFile ./capture-tools/convert-file.sh;
   };
 
-  hypr-toggle = pkgs.writeShellApplication {
-    name = "hypr-toggle";
-    runtimeInputs = [
-      pkgs.gawk
-      pkgs.jq
-      pkgs.alerts
-    ];
-    text = builtins.readFile ./capture-tools/hypr-toggle.sh;
-  };
-
   dl-media = pkgs.writeShellApplication {
     name = "dl-media";
     runtimeInputs = [
@@ -119,13 +95,11 @@ let
 in
 {
   home.packages = [
-    zoom
     ocr
     recaudio
     webcam
     media-fix
     convert-file
-    hypr-toggle
     dl-media
   ];
 }

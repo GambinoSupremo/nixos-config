@@ -3,7 +3,7 @@
 {
   lib,
   pkgs,
-  host,
+  osConfig,
   ...
 }:
 
@@ -51,10 +51,10 @@ let
     }
   );
 in
-{
+lib.mkIf osConfig.gav.features.gaming.enable {
   home.packages = [ vesktop-mic ];
 
-  systemd.user.services.vesktop-ptt = lib.mkIf (!host.isVM) {
+  systemd.user.services.vesktop-ptt = {
     Unit = {
       Description = "Mute Vesktop mic while push-to-talk key is held";
       After = [ "graphical-session.target" ];

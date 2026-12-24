@@ -1,14 +1,15 @@
 { pkgs }:
 let
   script =
-    session: isVM:
+    session: enable:
     pkgs.writeText session (
       import ../home/desktop/session-start.nix {
         inherit (pkgs) lib;
-        host = { inherit isVM; };
         osConfig = {
           gav.features = {
-            streaming.enable = !isVM;
+            gaming = { inherit enable; };
+            streaming = { inherit enable; };
+            dictation = { inherit enable; };
             battlenetAutostart.enable = false;
           };
           programs.umbriel.package = pkgs.writeShellScriptBin "umbriel" ''echo "umbriel $*"'';
@@ -21,9 +22,9 @@ pkgs.runCommand "check-session-start" { } ''
   systemctl() { echo "$*"; }
   dbus-update-activation-environment() { echo "dbus $*"; }
   export -f systemctl dbus-update-activation-environment
-  bash ${script "hyprland" false} > hypr
-  bash ${script "umbriel" false} > umbriel
-  bash ${script "hyprland" true} > vm
+  bash ${script "hyprland" true} > hypr
+  bash ${script "umbriel" true} > umbriel
+  bash ${script "hyprland" false} > vm
   for log in hypr umbriel vm; do
     grep -q 'import-environment' "$log"
     grep -q 'restart noctalia' "$log"
@@ -32,6 +33,7 @@ pkgs.runCommand "check-session-start" { } ''
   grep -q 'stop vesktop-ptt' hypr
   grep -q 'restart vesktop-ptt' umbriel
   grep -q 'restart remoteplay-watch' umbriel
-  if grep -Eq 'sunshine|game-dnd|vesktop-ptt' vm; then exit 1; fi
+  grep -q 'restart dictation-glow' umbriel
+  if grep -Eq 'sunshine|game-dnd|vesktop-ptt|dictation' vm; then exit 1; fi
   touch "$out"
 ''

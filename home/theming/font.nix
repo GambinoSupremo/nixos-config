@@ -50,52 +50,12 @@ let
       pkgs.procps # pkill
       pkgs.python3
     ];
-    text = ''
-      # name|font family
-      fonts=${lib.escapeShellArg (lib.concatMapStringsSep "\n" (f: "${f.name}|${f.family}") fonts)}
-      previews=${previews}
-      cfg="''${XDG_CONFIG_HOME:-$HOME/.config}"
-      state="''${XDG_STATE_HOME:-$HOME/.local/state}/font-current"
-
-      current() { cat "$state" 2>/dev/null || echo "JetBrains Mono"; }
-      # Only fonts that are actually installed.
-      names() {
-        local name family
-        while IFS='|' read -r name family; do
-          fc-list -q "$family" && echo "$name"
-        done <<<"$fonts"
-      }
-
-      # Menu rows: name, subtitle, preview image.
-      rows() {
-        local cur name
-        cur=$(current)
-        names | while read -r name; do
-          printf '%s\t%s\t%s\n' "$name" "$([ "$name" = "$cur" ] && echo Current)" "$previews/$name.png"
-        done
-      }
-
-      apply() {
-        local family
-        family=$(grep -m1 "^$1|" <<<"$fonts" | cut -d'|' -f2 || true)
-        [ -n "$family" ] || { echo "unknown font: $1" >&2; exit 1; }
-
-        export FONT_FAMILY="$family" FONT_NAME="$1" CFG_DIR="$cfg"
-        ${fontHooks}
-
-        mkdir -p "''${state%/*}"
-        echo "$1" >"$state"
-        notify-send -a Font -t 2000 -i "$previews/$1.png" "Font" "$1"
-      }
-
-      case "''${1:-}" in
-        list) names ;;
-        rows) rows ;;
-        current) current ;;
-        "") exec sysmenu style.font ;;
-        *) apply "$*" ;;
-      esac
-    '';
+    runtimeEnv = {
+      FONTS_LIST = lib.concatMapStringsSep "\n" (f: "${f.name}|${f.family}") fonts;
+      FONT_PREVIEWS = "${previews}";
+      FONT_HOOKS_FILE = "${pkgs.writeText "font-hooks.sh" fontHooks}";
+    };
+    text = builtins.readFile ./scripts/font.sh;
   };
 in
 {
@@ -118,23 +78,10 @@ in
         noctalia msg config-set shell.font_family "'$FONT_FAMILY'" >/dev/null
       '';
 
-      # Update buffer_font_family in Zed's JSONC without disturbing comments.
+      # Zed's settings.json has comments, so only the one line is touched.
       zed = ''
-                zed="$CFG_DIR/zed/settings.json"
-                if [ -w "$zed" ]; then
-                  python3 -I - "$zed" "$FONT_FAMILY" <<'PY'
-        import json, re, sys
-        path, fam = sys.argv[1], sys.argv[2]
-        txt = open(path).read()
-        val = json.dumps(fam)
-        if re.search(r'"buffer_font_family"\s*:', txt):
-            out = re.sub(r'("buffer_font_family"\s*:\s*)"(?:\\.|[^"\\])*"', rf'\1{val}', txt, count=1)
-        else:
-            out = re.sub(r'^([ \t]*"buffer_font_size"[^\n]*)$', rf'\1\n  "buffer_font_family": {val},', txt, count=1, flags=re.M)
-        if out != txt:
-            open(path, "w").write(out)
-        PY
-                fi
+        [ ! -w "$CFG_DIR/zed/settings.json" ] \
+          || python3 -I ${./scripts/zed-font.py} "$CFG_DIR/zed/settings.json" "$FONT_FAMILY"
       '';
 
       # GTK apps' monospace font, keeping the size.

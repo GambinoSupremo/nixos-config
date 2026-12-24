@@ -3,7 +3,7 @@
 {
   pkgs,
   lib,
-  host,
+  osConfig,
   ...
 }:
 
@@ -21,8 +21,8 @@ let
     exec ${lib.getExe' pkgs.ntfy-sh "ntfy"} subscribe "$(< "$HOME/.config/home-alerts/url")" ${notify}
   '';
 in
-{
-  systemd.user.services.home-alerts = lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.sync.enable {
+  systemd.user.services.home-alerts = {
     Unit = {
       Description = "Uptime Kuma alerts as desktop notifications";
       After = [ "graphical-session.target" ];
@@ -37,7 +37,7 @@ in
     };
   };
 
-  systemd.user.paths.home-alerts = lib.mkIf (!host.isVM) {
+  systemd.user.paths.home-alerts = {
     Unit = {
       Description = "Wait for the home alert address";
       PartOf = [ "graphical-session.target" ];

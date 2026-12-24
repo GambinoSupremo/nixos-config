@@ -3,7 +3,6 @@
   lib,
   pkgs,
   osConfig,
-  host,
   ...
 }:
 let
@@ -31,7 +30,7 @@ let
         ;
     }
   );
-  startup = import ./session-start.nix { inherit lib host osConfig; };
+  startup = import ./session-start.nix { inherit lib osConfig; };
   bootstrap = pkgs.writeShellScript "umbriel-session-bootstrap" (startup "umbriel");
 
   # summon <app_id regex> <command...>: focus the open window, else launch.

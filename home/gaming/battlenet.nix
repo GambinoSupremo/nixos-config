@@ -3,12 +3,11 @@
 {
   pkgs,
   lib,
-  host,
+  osConfig,
   ...
 }:
 
 let
-  inherit (host) isVM;
   signIn = pkgs.writeShellApplication {
     name = "battlenet-signin";
     bashOptions = [ ];
@@ -32,10 +31,10 @@ let
     exec ${pkgs.coreutils}/bin/env LUTRIS_SKIP_INIT=1 ${pkgs.lutris}/bin/lutris lutris:rungameid/6
   '';
 in
-{
+lib.mkIf osConfig.gav.features.gaming.enable {
   # --- Battle.net in the background ---
-  # Started at login by the session start script (desktop/dotfiles.nix).
-  systemd.user.services.battlenet-background = lib.mkIf (!isVM) {
+  # Started at login by the session start script (home/desktop/session-start.nix).
+  systemd.user.services.battlenet-background = {
     Unit = {
       Description = "Battle.net background login";
       PartOf = [ "graphical-session.target" ];
@@ -88,7 +87,7 @@ in
 
   # --- Sign-in check ---
   # Starting it twice just joins the run already going.
-  systemd.user.services.battlenet-signin = lib.mkIf (!isVM) {
+  systemd.user.services.battlenet-signin = {
     Unit = {
       Description = "Restart Battle.net if its sign-in stalls";
       PartOf = [ "graphical-session.target" ];
@@ -103,7 +102,7 @@ in
 
   # --- WoW launcher ---
   # Replaces the Lutris shortcut, which didn't wait for sign-in.
-  xdg.dataFile."applications/net.lutris.world-of-warcraft-forever-6.desktop" = lib.mkIf (!isVM) {
+  xdg.dataFile."applications/net.lutris.world-of-warcraft-forever-6.desktop" = {
     force = true;
     text = ''
       [Desktop Entry]

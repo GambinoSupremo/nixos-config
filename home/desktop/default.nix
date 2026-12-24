@@ -2,8 +2,10 @@
   imports = [
     ./dotfiles.nix # copies my dotfiles repo into ~/.config
     ./noctalia.nix # the bar, launcher and wallpapers
-    ./menu.nix # system menu + keybind cheatsheet
-    ./capture-tools.nix # zoom, OCR, webcam bubble, recording fixes
+    ./menu.nix # system menu
+    ./shortcuts.nix # shortcut list and the Super+Shift+/ sheet
+    ./capture-tools.nix # OCR, webcam bubble, recording fixes
+    ./window-tools.nix # screen zoom, window look toggles (Hyprland)
     ./remind.nix # Super+Shift+R / `r`: Lunatask quick add
     ./quick-thought.nix
     ./espanso.nix # type :smile: and get the emoji

@@ -2,11 +2,11 @@
 {
   pkgs,
   lib,
-  host,
+  osConfig,
   ...
 }:
 
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.sync.enable {
   systemd.user.services.pcloud = {
     Unit = {
       Description = "pCloud Drive";

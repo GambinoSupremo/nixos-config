@@ -2,7 +2,7 @@
 {
   lib,
   pkgs,
-  host,
+  osConfig,
   ...
 }:
 
@@ -20,7 +20,7 @@ let
     '';
   };
 in
-lib.mkIf (!host.isVM) {
+lib.mkIf osConfig.gav.features.gaming.enable {
   home.packages = [ deadlock-coach-panel ];
 
   systemd.user.services.deadlock-coach = {
