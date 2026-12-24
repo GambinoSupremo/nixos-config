@@ -88,6 +88,7 @@ in
 
     # --- Creative / Game dev ---
     godot
+    aseprite
     pixelorama
 
     # Mullvad comes from its service (networking.nix). Don't add pkgs.mullvad:
