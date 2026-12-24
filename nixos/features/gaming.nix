@@ -17,7 +17,7 @@ let
     while IFS= read -r ev; do
       case "$ev" in openwindow\>\>*) ;; *) continue ;; esac
       IFS=, read -r a _ cls title <<< "''${ev#openwindow>>}"
-      case "$cls" in steam_app_*|*.exe|dota2) ;; *) continue ;; esac
+      case "$cls" in steam_app_*|*.exe|dota2|gamescope) ;; *) continue ;; esac
       case "$title" in Launcher|broken) continue ;; esac
       sleep 1
       hyprctl clients -j | $jq -e --arg a "0x$a" '.[] | select(.address == $a and .fullscreen == 0 and (.floating | not) and (any(.tags[]; startswith("windowed")) | not))' >/dev/null || continue
@@ -102,6 +102,10 @@ lib.mkIf config.gav.features.gaming.enable {
     (writeShellScriptBin "novpn" ''
       mullvad split-tunnel add $$ >/dev/null 2>&1 || true
       exec "$@"
+    '')
+    # Use Gamescope directly because Steam cannot inherit the wrapper's capabilities.
+    (writeShellScriptBin "ultrawide" ''
+      exec ${config.programs.gamescope.package}/bin/gamescope -f -w 2560 -h 1440 -W 3440 -H 1440 -S stretch -- "$@"
     '')
     # `hdr-game %command%`: HDR when playing at the desk. Streamed launches
     # are left alone, Remote Play can't capture HDR game windows.
