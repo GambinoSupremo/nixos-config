@@ -29,6 +29,7 @@ in
     fi
   ''}
   systemctl --user restart noctalia.service
+  systemctl --user start --no-block theme-daily.service || true
   ${lib.optionalString features.streaming.enable ''
     systemctl --user restart sunshine.service || true
     ${lib.optionalString umbriel "systemctl --user restart remoteplay-watch.service || true"}

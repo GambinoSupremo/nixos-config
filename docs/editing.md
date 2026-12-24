@@ -38,6 +38,7 @@ the thing already exists and everywhere it is used.
 | Change a key | `home/desktop/umbriel/config.toml` and `~/Projects/dotfiles/hypr/bind.lua`. A new action also needs a name in `home/desktop/umbriel/shortcut-list.nix` |
 | Replace a monitor | `nixos/hosts/desktop/displays.nix` (names from `umbriel outputs`), then size and position in `umbriel/config.toml`, `home/desktop/dotfiles.nix` and `hypr/monitor.lua`. The `ultrawide` command in `gaming.nix` and `limine-wallpaper.nix` hold sizes too |
 | Change what a theme sets | `home/theming/theme-list.nix`: palette, wallpapers, window style and font. Picking a font or style yourself is remembered for the current theme; `theme reset` undoes that |
+| Star a theme | `theme fav`, or the Style menu. With two or more, the next-theme key steps through those and `theme-daily` picks one each morning |
 | Change the coding font | Run `font`. The one in `noctalia/config.toml` only applies to a new install |
 | Remove an app | Search as above and clear every match. Its data stays in your home folder |
 

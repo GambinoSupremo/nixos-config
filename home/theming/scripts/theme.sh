@@ -30,6 +30,58 @@ look_of() {
   font=${own_font:-${font:-JetBrains Mono}}
   echo "$style|$font"
 }
+# Favorites, one name per line.
+favs="$sdir/theme-favorites"
+is_fav() { grep -qxF -- "$1" "$favs" 2>/dev/null; }
+# Only names that still exist.
+fav_names() {
+  local name
+  [ -e "$favs" ] || return 0
+  while IFS= read -r name; do
+    [ -z "$(row_of "$name")" ] || echo "$name"
+  done <"$favs"
+}
+fav_toggle() {
+  local name tmp said
+  name=$(current)
+  if is_fav "$name"; then
+    tmp=$(mktemp "$favs.XXXXXX")
+    grep -vxF -- "$name" "$favs" >"$tmp" || true
+    mv "$tmp" "$favs"
+    said="No longer a favorite."
+  else
+    echo "$name" >>"$favs"
+    said="Added to favorites."
+  fi
+  notify-send -a Theme -t 2000 "$name" "$said"
+}
+
+# A different favorite each day; the day starts at 5 AM. Needs two favorites.
+daily() {
+  local day list
+  [ ! -e "$sdir/theme-daily-off" ] || return 0
+  day=$(date -d '5 hours ago' +%F)
+  [ "$(cat "$sdir/theme-daily-last" 2>/dev/null)" != "$day" ] || return 0
+  mapfile -t list < <(fav_names)
+  [ "${#list[@]}" -ge 2 ] || return 0
+  for _ in {1..60}; do
+    noctalia msg notification-dnd-status >/dev/null 2>&1 && break
+    sleep 1
+  done
+  mapfile -t list < <(fav_names | grep -vxF -- "$(current)")
+  THEME_NOTIFY=1 apply "${list[RANDOM % ${#list[@]}]}"
+  echo "$day" >"$sdir/theme-daily-last"
+}
+daily_toggle() {
+  if [ -e "$sdir/theme-daily-off" ]; then
+    rm "$sdir/theme-daily-off"
+    notify-send -a Theme -t 3000 "Theme of the day" "On. Needs at least two favorites."
+  else
+    touch "$sdir/theme-daily-off"
+    notify-send -a Theme -t 3000 "Theme of the day" "Off"
+  fi
+}
+
 # Rewrite the current theme's saved row; empty style and font drop it.
 save_look() {
   local name tmp
@@ -89,13 +141,16 @@ apply() {
   source "$THEME_HOOKS_FILE"
 }
 
-# Next or previous theme in the current mode (bar scroll, Super+Ctrl+T).
+# Next or previous favorite; with fewer than two, every theme in the current mode (bar scroll, Super+Ctrl+T).
 step() {
-  local list cur i n
+  local list cur i k n
   cur=$(current)
-  mapfile -t list < <(names "$(mode_of "$cur")")
+  mapfile -t list < <(fav_names)
+  [ "${#list[@]}" -ge 2 ] || mapfile -t list < <(names "$(mode_of "$cur")")
   n=${#list[@]}
-  for i in "${!list[@]}"; do [ "${list[$i]}" = "$cur" ] && break; done
+  # Not in the list: next starts at the first, previous at the last.
+  i=$(($1 > 0 ? n - 1 : 0))
+  for k in "${!list[@]}"; do [ "${list[$k]}" = "$cur" ] && i=$k; done
   THEME_NOTIFY=1 apply "${list[$(((i + $1 + n) % n))]}"
 }
 
@@ -107,7 +162,7 @@ toggle() {
   THEME_NOTIFY=1 apply "$t"
 }
 
-# Menu rows: name, subtitle, thumbnail. Optional mode filter (dark|light).
+# Menu rows, favorites first: name, subtitle, thumbnail. Optional mode filter (dark|light).
 rows() {
   local filter="${1:-}" cur m name mode dir sub look thumb t
   cur=$(current)
@@ -119,13 +174,15 @@ rows() {
       awk -F'|' -v m="$m" '$2 == m' <<<"$themes"
       awk -F'|' -v m="$m" '$2 != m' <<<"$themes"
     fi
-  } |
+  } | awk -F'|' 'NR == FNR { fav[$0]; next } $1 in fav { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }' \
+    <(fav_names; echo) - |
     while IFS='|' read -r name mode _ _ dir _; do
       look=$(look_of "$name")
       sub="${look/|/ · }"
       sub=${sub^}
       [ -n "$filter" ] || sub="${mode^} · $sub"
       [ "$name" = "$cur" ] && sub="$sub · current"
+      is_fav "$name" && sub="★ $sub"
       thumb=""
       for t in "$added_thumbs/${dir##*/}.png" "$thumbs/${dir##*/}.png"; do
         [ -e "$t" ] && thumb=$t && break
@@ -152,6 +209,26 @@ case "${1:-}" in
     exec theme-install "$@"
     ;;
   check) exec theme-check ;;
+  fav)
+    if [ "${2:-}" = state ]; then
+      is_fav "$(current)"
+    else
+      fav_toggle
+    fi
+    exit
+    ;;
+  daily)
+    case "${2:-}" in
+      state)
+        [ ! -e "$sdir/theme-daily-off" ]
+        exit
+        ;;
+      toggle)
+        daily_toggle
+        exit
+        ;;
+    esac
+    ;;
   # Called by `font` and `window-style`: theme remember font|style VALUE
   remember)
     remember "${2:-}" "${3:-}"
@@ -168,6 +245,7 @@ case "${1:-}" in
   next) step 1 ;;
   prev) step -1 ;;
   toggle) toggle ;;
+  daily) daily ;;
   reset)
     save_look "" ""
     apply_look "$(current)"

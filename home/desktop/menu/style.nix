@@ -49,6 +49,20 @@
     listArg = "light";
   }
   {
+    id = "style.fav";
+    title = "Favorite this theme";
+    glyph = "star";
+    run = "theme fav";
+    state = "theme fav state";
+  }
+  {
+    id = "style.daily";
+    title = "Theme of the day";
+    glyph = "calendar";
+    run = "theme daily toggle";
+    state = "theme daily state";
+  }
+  {
     id = "style.check";
     title = "Check theme colors";
     glyph = "checklist";

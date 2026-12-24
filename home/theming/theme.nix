@@ -159,6 +159,20 @@ in
       done
     '';
 
+    # Runs at login too (session-start.nix); `theme daily` acts once a day.
+    systemd.user.services.theme-daily = {
+      Unit.Description = "Switch to today's favorite theme";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${lib.getExe theme} daily";
+      };
+    };
+    systemd.user.timers.theme-daily = {
+      Unit.Description = "Pick a new favorite theme each morning";
+      Timer.OnCalendar = "05:00";
+      Install.WantedBy = [ "timers.target" ];
+    };
+
     # Custom palettes for the "custom" source.
     xdg.configFile = builtins.listToAttrs (
       map (f: {
