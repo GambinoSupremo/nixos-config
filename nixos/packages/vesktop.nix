@@ -1,14 +1,36 @@
 { pkgs }:
+let
+  # 1.7.3 stops the false "failed to start" dialog when the network is slow at login.
+  # Drop this once nixpkgs has 1.7.3.
+  vesktop =
+    if pkgs.lib.versionAtLeast pkgs.vesktop.version "1.7.3" then
+      pkgs.vesktop
+    else
+      pkgs.vesktop.overrideAttrs (
+        final: prev: {
+          version = "1.7.3";
+          src = pkgs.fetchFromGitHub {
+            owner = "Vencord";
+            repo = "Vesktop";
+            rev = "v${final.version}";
+            hash = "sha256-8TvMUCv4qdqd4mGCbBNwnlY4TlJEBwkcfJWhlZoOBHg=";
+          };
+          pnpmDeps = prev.pnpmDeps.overrideAttrs {
+            outputHash = "sha256-pzRa7KNcW5Neh0ojh0jRI6GFk8eSSyS1cAjLJnj8jJE=";
+          };
+        }
+      );
+in
 # Vesktop (still in 1.7.3) expects 4 args in Discord's setObservedGamesCallback, which takes 3.
 # Drop this once upstream's src/renderer/patches/rpc.ts matches 3.
-pkgs.runCommandLocal "vesktop-${pkgs.vesktop.version}" { } ''
+pkgs.runCommandLocal "vesktop-${vesktop.version}" { } ''
   mkdir -p $out/bin $out/opt/Vesktop/resources
-  ln -s ${pkgs.vesktop}/share $out/share
-  for f in ${pkgs.vesktop}/opt/Vesktop/resources/*; do
+  ln -s ${vesktop}/share $out/share
+  for f in ${vesktop}/opt/Vesktop/resources/*; do
     name=$(basename "$f")
     [ "$name" = "app.asar" ] || ln -s "$f" "$out/opt/Vesktop/resources/$name"
   done
-  cp ${pkgs.vesktop}/opt/Vesktop/resources/app.asar $out/opt/Vesktop/resources/app.asar
+  cp ${vesktop}/opt/Vesktop/resources/app.asar $out/opt/Vesktop/resources/app.asar
   chmod u+w $out/opt/Vesktop/resources/app.asar
   ${pkgs.python3}/bin/python3 - "$out/opt/Vesktop/resources/app.asar" <<'PY'
   import sys
@@ -19,7 +41,7 @@ pkgs.runCommandLocal "vesktop-${pkgs.vesktop.version}" { } ''
   assert len(old) == len(new)
   p.write_bytes(p.read_bytes().replace(old, new))
   PY
-  sed "s|${pkgs.vesktop}/opt/Vesktop/resources/app.asar|$out/opt/Vesktop/resources/app.asar|g" \
-    ${pkgs.vesktop}/bin/vesktop > $out/bin/vesktop
+  sed "s|${vesktop}/opt/Vesktop/resources/app.asar|$out/opt/Vesktop/resources/app.asar|g" \
+    ${vesktop}/bin/vesktop > $out/bin/vesktop
   chmod +x $out/bin/vesktop
 ''
