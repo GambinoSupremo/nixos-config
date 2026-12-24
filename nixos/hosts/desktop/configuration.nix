@@ -1,5 +1,10 @@
-# My desktop PC (gavos): kernel, boot menu, boot splash and suspend fixes.
-{ pkgs, inputs, ... }:
+# My desktop PC (gavos): feature switches, Bluetooth, disks, kernel, boot menu and suspend.
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
 {
   # Keep this order; changing it rebuilds the system for no reason.
@@ -30,6 +35,12 @@
     };
   };
 
+  # --- Bluetooth ---
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+  # USB power saving on the Bluetooth chip makes keyboards drop and reconnect.
+  boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
+
   # --- Disk ---
   # Monthly check of the disk for silent corruption.
   services.btrfs.autoScrub = {
@@ -47,7 +58,7 @@
         device = "//10.0.0.117/${name}";
         fsType = "cifs";
         options = [
-          "credentials=/home/gav/.config/nas/credentials"
+          "credentials=${config.users.users.gav.home}/.config/nas/credentials"
           "uid=gav"
           "gid=users"
           "file_mode=0644"

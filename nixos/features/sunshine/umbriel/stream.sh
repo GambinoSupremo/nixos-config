@@ -15,6 +15,11 @@ case "$1" in
 start)
   @umbriel@ output-destroy SUNSHINE >/dev/null 2>&1
   @umbriel@ output-create SUNSHINE "${SUNSHINE_CLIENT_WIDTH:-1920}x${SUNSHINE_CLIENT_HEIGHT:-1080}@${SUNSHINE_CLIENT_FPS:-60}" >/dev/null
+  for _ in $(seq 50); do
+    @wlr_randr@/bin/wlr-randr --json | $jq -e 'any(.[]; .name == "SUNSHINE")' >/dev/null && break
+    sleep 0.1
+  done
+  @wlr_randr@/bin/wlr-randr --json | $jq -e 'any(.[]; .name == "SUNSHINE")' >/dev/null || exit 1
   printf '%s' @streamRules@ > "$cfg"
   @umbriel@ msg config-reload >/dev/null
   moveAll off 1 SUNSHINE

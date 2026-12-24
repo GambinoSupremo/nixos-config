@@ -11,6 +11,7 @@ start)
     hyprctl monitors -j | @jq@/bin/jq -e 'any(.[]; .name == "SUNSHINE")' >/dev/null && break
     sleep 0.1
   done
+  hyprctl monitors -j | @jq@/bin/jq -e 'any(.[]; .name == "SUNSHINE")' >/dev/null || exit 1
   # Hypr rules pin Steam + games to workspace 2; lend it to the stream.
   @lendWs2@
   # XWayland games size borderless windows from the X11 primary output.

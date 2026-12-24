@@ -1,19 +1,26 @@
-{ pkgs }:
+{
+  lib,
+  stdenv,
+  fetchurl,
+  autoPatchelfHook,
+  zlib,
+  libxcb,
+}:
 # Keeper Commander isn't in nixpkgs; package its official Linux bundle.
-pkgs.stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "keeper-commander";
   version = "18.1.11";
 
-  src = pkgs.fetchurl {
-    url = "https://github.com/Keeper-Security/Commander/releases/download/v${version}/keeper-commander-v${version}-linux-x86_64.tar.gz";
+  src = fetchurl {
+    url = "https://github.com/Keeper-Security/Commander/releases/download/v${finalAttrs.version}/keeper-commander-v${finalAttrs.version}-linux-x86_64.tar.gz";
     hash = "sha256-aVCemQ1Z7ef+ppIxISm8Rae6YVyZXtHBNd9BN7EfmKw=";
   };
 
-  nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+  nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [
-    pkgs.zlib
-    pkgs.stdenv.cc.cc.lib
-    pkgs.libxcb
+    zlib
+    stdenv.cc.cc.lib
+    libxcb
   ];
 
   # PyInstaller appends its archive to the ELF binary; stripping destroys it.
@@ -27,11 +34,11 @@ pkgs.stdenv.mkDerivation rec {
     runHook postInstall
   '';
 
-  meta = with pkgs.lib; {
+  meta = {
     description = "Keeper Commander CLI and SDK";
     homepage = "https://github.com/Keeper-Security/Commander";
-    license = licenses.mit;
+    license = lib.licenses.mit;
     platforms = [ "x86_64-linux" ];
     mainProgram = "keeper";
   };
-}
+})

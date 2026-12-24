@@ -8,23 +8,10 @@
 }:
 
 let
-  # Hyprland skips its fullscreen rule when a game opens without focus (e.g. right
-  # after a ProtonFixes popup), so this does it. Games tagged "windowed" in
-  # dotfiles hypr/rule.lua are left alone.
-  gameFullscreen = pkgs.writeShellScript "game-fullscreen" ''
-    jq=${pkgs.jq}/bin/jq
-    ${pkgs.socat}/bin/socat -U - UNIX-CONNECT:"$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" |
-    while IFS= read -r ev; do
-      case "$ev" in openwindow\>\>*) ;; *) continue ;; esac
-      IFS=, read -r a _ cls title <<< "''${ev#openwindow>>}"
-      case "$cls" in steam_app_*|*.exe|dota2|gamescope) ;; *) continue ;; esac
-      case "$title" in Launcher|broken) continue ;; esac
-      sleep 1
-      hyprctl clients -j | $jq -e --arg a "0x$a" '.[] | select(.address == $a and .fullscreen == 0 and (.floating | not) and (any(.tags[]; startswith("windowed")) | not))' >/dev/null || continue
-      hyprctl dispatch "hl.dsp.focus({ window = \"address:0x$a\" })"
-      hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" })'
-    done
-  '';
+  render = import ../../lib/render.nix;
+  gameFullscreen = pkgs.writeShellScript "game-fullscreen" (
+    render ./gaming/game-fullscreen.sh { inherit (pkgs) jq socat; }
+  );
 in
 lib.mkIf config.gav.features.gaming.enable {
   # --- Fullscreen new game windows ---
@@ -47,7 +34,7 @@ lib.mkIf config.gav.features.gaming.enable {
     # Millennium theming, from nixpkgs (prebuilt; no flake input to break `update`).
     # Env stops Steam's windows coming up huge after a Sunshine stream.
     package = pkgs.steamWithMillennium.override { extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1"; };
-    remotePlay.openFirewall = true;
+    remotePlay.openFirewall = config.gav.features.streaming.enable;
     dedicatedServer.openFirewall = true;
     extraCompatPackages = with pkgs; [ proton-ge-bin ];
     extest.enable = true; # makes controller-as-mouse work on Wayland
@@ -65,14 +52,20 @@ lib.mkIf config.gav.features.gaming.enable {
   programs.gpu-screen-recorder.enable = true;
 
   # --- GameMode ---
-  # Switched on in base/services.nix; this is what it does when a game starts.
-  programs.gamemode.settings = {
-    general = {
+  programs.gamemode = {
+    enable = true;
+    settings.general = {
       desiredgov = "performance";
       softrealtime = "auto";
       reaper_freq = 5; # seconds between checks
       inhibit_screensaver = 1;
     };
+  };
+
+  # --- Proton settings ---
+  environment.sessionVariables = {
+    PROTON_FORCE_LARGE_ADDRESS_AWARE = "1"; # stops 32-bit games running out of memory
+    PROTON_USE_NTSYNC = "1"; # needs the ntsync module below
   };
 
   # --- Kernel settings ---

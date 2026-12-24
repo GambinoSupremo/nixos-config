@@ -14,7 +14,8 @@ seen=" "
     seen="$seen$id "
     sleep 1
     @umbriel@ msg window-focus "$id" >/dev/null
-    @umbriel@ windows --json | $jq -e --arg id "$id" '.[] | select((.id | tostring) == $id and (.fullscreen or .floating | not))' >/dev/null &&
+    @umbriel@ windows --json | $jq -e --arg id "$id" '.[] | select((.id | tostring) == $id and (.fullscreen or .floating | not)
+      and ((.title // "") | test("^(Launcher|broken)$") | not))' >/dev/null &&
       @umbriel@ msg window-toggle-fullscreen >/dev/null
   done <<< "$(echo "$ev" | $jq -r '.data[]? | select(.app_id | test("^steam_app_|[.]exe$|^dota2$")) | "\(.id) \(.output)"')"
 done

@@ -1,6 +1,6 @@
 # Basics for every host: time zone, Nix settings, cleanup of old builds.
 # Boot loader and kernel are per host (nixos/hosts/).
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   # --- Locale and time ---
@@ -11,7 +11,7 @@
   # nh shows the progress tree and package diff when switching.
   programs.nh = {
     enable = true;
-    flake = "/home/gav/nixos-config";
+    flake = "${config.users.users.gav.home}/nixos-config";
   };
 
   nix = {
@@ -43,13 +43,9 @@
 
   # --- Prebuilt programs ---
   # nix-ld lets downloaded binaries find the libraries they expect.
+  # The usual ones are built in; icu is the extra.
   programs.nix-ld.enable = true;
-  programs.nix-ld.libraries = with pkgs; [
-    stdenv.cc.cc.lib
-    zlib
-    openssl
-    icu
-  ];
+  programs.nix-ld.libraries = [ pkgs.icu ];
 
   # --- System version ---
   # Never change this after install.

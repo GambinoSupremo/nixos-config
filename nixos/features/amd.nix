@@ -1,5 +1,5 @@
-# AMD graphics card (RX 9070 XT): driver, fan and undervolt tool, and the
-# settings games and apps need. Desktop only.
+# AMD graphics card (RX 9070 XT): driver, fan and undervolt tool, and shader
+# cache. Desktop only.
 {
   config,
   lib,
@@ -24,12 +24,7 @@ lib.mkIf config.gav.features.amd.enable {
     ppfeaturemask = "0xfff7ffff";
   };
 
-  # --- Game and app settings ---
-  environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1"; # Electron apps use Wayland
-    PROTON_FORCE_LARGE_ADDRESS_AWARE = "1"; # stops 32-bit games running out of memory
-    PROTON_USE_NTSYNC = "1"; # needs the ntsync module (gaming.nix)
-    # The default 1 GB shader cache is too small for big UE5 games; they recompile every launch.
-    MESA_SHADER_CACHE_MAX_SIZE = "12G";
-  };
+  # --- Shader cache ---
+  # The default 1 GB is too small for big UE5 games; they recompile every launch.
+  environment.sessionVariables.MESA_SHADER_CACHE_MAX_SIZE = "12G";
 }

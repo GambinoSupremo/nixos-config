@@ -1,5 +1,4 @@
-# Background services every host gets: keyboard remaps, Bluetooth, printer,
-# SSH. The VM switches the hardware ones off (nixos/hosts/vm).
+# Background services every host gets: keyboard remaps, printer, file search, SSH.
 { pkgs, lib, ... }:
 
 let
@@ -12,12 +11,6 @@ let
   };
 in
 {
-  # --- Bluetooth ---
-  hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
-  # USB power saving on the Bluetooth chip makes keyboards drop and reconnect.
-  boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
-
   # --- Key remapping (keyd) ---
   # The Super+Z/X/C/V keys work in every app, so the desktop must never
   # bind Super with those letters.
@@ -52,9 +45,6 @@ in
   # --- Monitor control ---
   # Lets ddcutil talk to the monitors without sudo.
   hardware.i2c.enable = true;
-
-  # --- GameMode ---
-  programs.gamemode.enable = true;
 
   # --- SSH ---
   services.openssh = {

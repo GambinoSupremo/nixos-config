@@ -1,7 +1,5 @@
 # Test build only: checks the shared settings without the desktop's hardware
 # (no GPU, Bluetooth or gaming). No real VM runs from it.
-{ lib, ... }:
-
 {
   imports = [
     ./hardware-configuration.nix
@@ -22,10 +20,4 @@
   # No real GPU, so let the desktop draw in software.
   hardware.graphics.enable = true;
   environment.sessionVariables.WLR_RENDERER_ALLOW_SOFTWARE = "1";
-
-  # --- Switched off here ---
-  # base/services.nix turns these on for the real PC.
-  hardware.bluetooth.enable = lib.mkForce false;
-  services.blueman.enable = lib.mkForce false;
-  programs.gamemode.enable = lib.mkForce false;
 }

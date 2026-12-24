@@ -1,6 +1,5 @@
-# Game streaming to the Steam Machine (Sunshine + Moonlight). Each stream gets
-# its own invisible screen sized for the TV; my monitors stay on.
-# Steam Remote Play uses the same screen.
+# Game streaming to the Steam Machine (Sunshine + Moonlight, or Steam Remote Play).
+# Each stream gets its own invisible screen sized for the TV; my monitors stay on.
 {
   config,
   lib,
@@ -20,6 +19,7 @@ let
       [ "$(cat "$d/idVendor" 2>/dev/null):$(cat "$d/idProduct" 2>/dev/null)" = 28de:1304 ] && echo ${state} > "$d/authorized"
     done
   '';
+  setsid = lib.getExe' pkgs.util-linux "setsid";
   watchPid = "$XDG_RUNTIME_DIR/sunshine-game-watch.pid";
 
   # --- Hyprland ---
@@ -99,11 +99,18 @@ let
   # What Sunshine runs when a stream starts and ends; picks the right desktop.
   streamDisplay = pkgs.writeShellScript "sunshine-stream-display" ''
     [ "$1" = start ] && { ${puck "0"} }
-    # Elsewhere Sunshine falls back to streaming monitor 0.
+    # Any other desktop: Sunshine falls back to streaming monitor 0.
+    ok=true
     case "$XDG_CURRENT_DESKTOP" in
-    Hyprland) ${hyprStream} "$1" ;;
-    ${lib.optionalString config.gav.sessions.umbriel ''umbriel) ${umbrielStream} "$1" ;;''}
+    Hyprland) ${hyprStream} "$1" || ok=false ;;
+    ${lib.optionalString config.gav.sessions.umbriel ''umbriel) ${umbrielStream} "$1" || ok=false ;;''}
     esac
+    # No stream screen: undo it all and refuse, or the real monitor would be streamed.
+    if [ "$1" = start ] && [ "$ok" = false ]; then
+      "$0" stop
+      ${lib.getExe pkgs.alerts} -a Sunshine "Stream didn't start" "The stream screen couldn't be made."
+      exit 1
+    fi
     [ "$1" = stop ] && { ${puck "1"} }
     exit 0
   '';
@@ -163,27 +170,27 @@ lib.mkIf config.gav.features.streaming.enable {
     applications.apps = [
       {
         name = "WoW Forever";
-        detached = [ "${pkgs.util-linux}/bin/setsid ${wowLaunch}" ];
+        detached = [ "${setsid} ${wowLaunch}" ];
       }
       {
         name = "Steam Big Picture";
         image-path = "steam.png";
-        detached = [ "setsid steam steam://open/bigpicture" ];
+        detached = [ "${setsid} steam steam://open/bigpicture" ];
         prep-cmd = [
           {
             do = "";
-            undo = "setsid steam steam://close/bigpicture";
+            undo = "${setsid} steam steam://close/bigpicture";
           }
         ];
       }
       {
         name = "Close game";
         image-path = "steam.png";
-        detached = [ "setsid ${closeGame}" ];
+        detached = [ "${setsid} ${closeGame}" ];
         prep-cmd = [
           {
             do = "";
-            undo = "setsid steam steam://close/bigpicture";
+            undo = "${setsid} steam steam://close/bigpicture";
           }
         ];
       }

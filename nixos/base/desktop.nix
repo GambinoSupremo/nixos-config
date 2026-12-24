@@ -20,35 +20,11 @@ in
     programs.umbriel.enable = cfg.umbriel;
 
     # --- Hyprland ---
-    # Started through the session start script in home/desktop/dotfiles.nix.
+    # Started through the session start script (home/desktop/session-start.nix).
     programs.hyprland = {
       enable = true;
       withUWSM = false;
-      # Wrapped to leave one Hyprland entry on the login screen (the package
-      # ships a second one) and to send its startup text to the journal.
-      package =
-        let
-          stripUwsmSession =
-            hl:
-            pkgs.symlinkJoin {
-              name = "hyprland-single-session";
-              paths = [ hl ];
-              postBuild = ''
-                rm $out/share/wayland-sessions/hyprland-uwsm.desktop
-                rm $out/share/wayland-sessions/hyprland.desktop
-                sed 's|^Exec=|Exec=${pkgs.systemd}/bin/systemd-cat -t hyprland |' \
-                  ${hl}/share/wayland-sessions/hyprland.desktop > $out/share/wayland-sessions/hyprland.desktop
-              '';
-              inherit (hl) version meta;
-              # The Hyprland module overrides the package, so pass that through.
-              passthru = hl.passthru or { } // {
-                inherit (hl) man;
-                providedSessions = [ "hyprland" ];
-                override = args: stripUwsmSession (hl.override args);
-              };
-            };
-        in
-        stripUwsmSession pkgs.hyprland;
+      package = pkgs.callPackage ../packages/hyprland.nix { };
     };
 
     # --- Login screen ---
@@ -109,6 +85,7 @@ in
       ++ lib.optional cfg.umbriel "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw=";
     };
 
+    environment.sessionVariables.NIXOS_OZONE_WL = "1"; # Electron apps use Wayland
     services.upower.enable = true; # Noctalia's battery widget
     security.polkit.enable = true;
 
@@ -124,15 +101,11 @@ in
 
     # --- Fonts ---
     fonts = {
-      enableDefaultPackages = true;
+      enableDefaultPackages = true; # emoji, CJK, DejaVu and Liberation come with this
       packages =
         with pkgs;
         [
           noto-fonts
-          noto-fonts-cjk-sans
-          noto-fonts-color-emoji
-          dejavu_fonts
-          liberation_ttf
           open-sans
           ttf-bitstream-vera
         ]

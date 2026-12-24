@@ -3,10 +3,10 @@
 { pkgs, ... }:
 
 let
-  soneFreshMixes = import ../packages/sone.nix { inherit pkgs; };
-  nautilusBackup = import ../packages/nautilus.nix { inherit pkgs; };
-  vesktopFixed = import ../packages/vesktop.nix { inherit pkgs; };
-  keeperCommander = import ../packages/keeper-commander.nix { inherit pkgs; };
+  soneFreshMixes = pkgs.callPackage ../packages/sone.nix { };
+  nautilusBackup = pkgs.callPackage ../packages/nautilus.nix { };
+  vesktopFixed = pkgs.callPackage ../packages/vesktop.nix { };
+  keeperCommander = pkgs.callPackage ../packages/keeper-commander.nix { };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -18,10 +18,8 @@ in
     fd
     tree
     wget
-    curl
 
     # --- Files ---
-    rsync
     unrar
     unzip
 
@@ -66,7 +64,7 @@ in
     adw-gtk3
     qt6Packages.qt6ct
     kdePackages.breeze
-    # No kvantum here: it black-screened Plasma (docs/decisions.md).
+    # No kvantum here: it black-screened Plasma (docs/notes.md).
 
     # --- Apps ---
     obsidian # nixpkgs pins it to Electron 43 now (45 threw a main-process error)
