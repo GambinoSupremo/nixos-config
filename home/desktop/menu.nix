@@ -80,9 +80,11 @@ let
       tui() { ghostty --gtk-single-instance=false "$@" & }
       # Let the launcher close before grabbing the screen.
       settle() { sleep 0.3; }
+      # The running recording: process ID, then file.
+      rec_state=$XDG_RUNTIME_DIR/screen-recording
       # Record the screen; audio per `recaudio` (Capture → Recording audio). Ctrl-C finishes the file.
       record() {
-        local dir=$HOME/Videos/Recordings audio=()
+        local dir=$HOME/Videos/Recordings audio=() file pid
         mkdir -p "$dir"
         case "$(recaudio current)" in
           Mic) audio=(-a default_input) ;;
@@ -90,12 +92,24 @@ let
           None) ;;
           *) audio=(-a default_output) ;;
         esac
-        gpu-screen-recorder "$@" "''${audio[@]}" -o "$dir/$(date +%F_%H-%M-%S).mp4" >/dev/null 2>&1 &
+        file=$dir/$(date +%F_%H-%M-%S).mp4
+        gpu-screen-recorder "$@" "''${audio[@]}" -o "$file" >/dev/null 2>&1 &
+        pid=$!
+        sleep 1
+        if ! kill -0 "$pid" 2>/dev/null; then
+          notify-send -a Recorder -u critical "Recording didn't start"
+          return 1
+        fi
+        printf '%s\n%s\n' "$pid" "$file" >"$rec_state"
         n osd-show player-record "Recording" >/dev/null
       }
       in_umbriel() { [ -n "''${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ]; }
       in_hyprland() { [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && ! in_umbriel; }
-      recording() { pgrep -f 'gpu-screen-recorder -w' >/dev/null; }
+      recording() {
+        local pid
+        pid=$(head -1 "$rec_state" 2>/dev/null) || return 1
+        tr '\0' ' ' 2>/dev/null <"/proc/$pid/cmdline" | grep -q gpu-screen-recorder
+      }
 
       run_entry() {
         case "$1" in

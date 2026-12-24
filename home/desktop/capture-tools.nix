@@ -3,6 +3,8 @@
 { pkgs, ... }:
 
 let
+  pickFile = builtins.readFile ./capture-tools/pick-file.sh;
+
   zoom = pkgs.writeShellApplication {
     name = "zoom";
     runtimeInputs = [ pkgs.jq ];
@@ -79,7 +81,7 @@ let
       pkgs.losslesscut-bin
       pkgs.alerts
     ];
-    text = builtins.readFile ./capture-tools/media-fix.sh;
+    text = pickFile + builtins.readFile ./capture-tools/media-fix.sh;
   };
 
   convert-file = pkgs.writeShellApplication {
@@ -89,7 +91,7 @@ let
       pkgs.imagemagick
       pkgs.alerts
     ];
-    text = builtins.readFile ./capture-tools/convert-file.sh;
+    text = pickFile + builtins.readFile ./capture-tools/convert-file.sh;
   };
 
   hypr-toggle = pkgs.writeShellApplication {

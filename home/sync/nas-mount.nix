@@ -21,15 +21,22 @@ let
     [[ -s $out ]] && exit 0
     conf="$HOME/.config/rclone/rclone.conf"
     read_key() { awk -v k="$1" '/^\[/{s=($0=="[nas]")} s && $1==k {sub(/^[^=]*= */,""); print; exit}' "$conf" 2>/dev/null; }
-    user=$(read_key user)
-    pass=$(read_key pass)
+    user="" pass=""
+    if [[ -r $conf ]]; then
+      user=$(read_key user)
+      pass=$(read_key pass)
+    fi
     if [[ -z $pass ]]; then
       echo "NAS folders: no NAS login yet; run nas-backup-setup, then apply again." >&2
       exit 0
     fi
+    if ! plain=$(rclone reveal "$pass") || [[ -z $plain ]]; then
+      echo "NAS folders: couldn't read the saved NAS password; run nas-backup-setup again." >&2
+      exit 0
+    fi
     mkdir -p "$(dirname "$out")"
     umask 077
-    printf 'username=%s\npassword=%s\n' "''${user:-gavin}" "$(rclone reveal "$pass")" > "$out.tmp"
+    printf 'username=%s\npassword=%s\n' "''${user:-gavin}" "$plain" > "$out.tmp"
     mv "$out.tmp" "$out"
   '';
 in

@@ -19,6 +19,7 @@ let
     ];
     text = ''
       remotes=$(rclone listremotes)
+      new_login=""
 
       if [[ $remotes != *nas:* ]]; then
         echo "NAS login (the account you use for the Personal share)."
@@ -26,10 +27,16 @@ let
         read -rsp "Password: " pass
         echo
         rclone config create nas smb host=10.0.0.117 user="''${user:-gavin}" pass="$pass" --obscure >/dev/null
+        new_login=1
       fi
       if ! rclone lsf --max-depth 1 nas:personal >/dev/null; then
-        rclone config delete nas
-        echo "Couldn't open the NAS Personal share with that login. Run nas-backup-setup again."
+        if [[ -n $new_login ]]; then
+          rclone config delete nas
+          echo "Couldn't open the NAS Personal share with that login. Run nas-backup-setup again."
+        else
+          echo "Couldn't open the NAS Personal share. Check the NAS is on; your saved login was kept."
+          echo "If the password changed, run: rclone config delete nas, then nas-backup-setup."
+        fi
         exit 1
       fi
       echo "✓ NAS works"

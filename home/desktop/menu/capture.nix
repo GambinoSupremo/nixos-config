@@ -11,9 +11,16 @@
     glyph = "player-stop";
     when = "recording";
     run = ''
-      pkill -INT -f 'gpu-screen-recorder -w'
-      sleep 0.5 # let it finish writing
-      file=$(find "$HOME/Videos/Recordings" -maxdepth 1 -name '*.mp4' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+      recording || exit 0
+      { read -r pid; read -r file; } <"$rec_state"
+      kill -INT "$pid"
+      # Long recordings take a moment to finish writing.
+      for _ in {1..100}; do recording || break; sleep 0.2; done
+      if recording || [ ! -s "$file" ]; then
+        notify-send -a Recorder -u critical "Recording may not have saved" "''${file##*/}"
+        exit 1
+      fi
+      rm -f "$rec_state"
       case "$(notify-send -a Recorder --action=open=Open --action=folder="Show folder" "Recording saved" "''${file##*/}")" in
         open) xdg-open "$file" ;;
         folder) xdg-open "''${file%/*}" ;;

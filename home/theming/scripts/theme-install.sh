@@ -25,6 +25,17 @@ slug=$(tr '[:upper:] ' '[:lower:]-' <<<"$name" | tr -cd 'a-z0-9-')
 pal=$(tr ' ' '-' <<<"$name" | tr -cd 'A-Za-z0-9-')
 sdir="${XDG_STATE_HOME:-$HOME/.local/state}"
 added="$sdir/theme-added"
+if [ -z "$slug" ] || [ -z "$pal" ]; then
+  say "Needs a name with letters or numbers" "$name"
+  exit 1
+fi
+# A different theme can end up with the same folder or palette file.
+if awk -F'|' -v n="$name" -v d="theme-added/$slug" -v p="$pal" \
+  '$1 != n && ($5 == d || $4 == p) { found = 1 } END { exit !found }' "$added" 2>/dev/null \
+  || [ -L "$HOME/.config/noctalia/palettes/$pal.json" ]; then
+  say "$name is too close to another theme" "Pick another name."
+  exit 1
+fi
 if theme list | cut -f1 | grep -qxF "$name" && ! grep -q "^$name|" "$added" 2>/dev/null; then
   say "$name already exists" "Pick another name."
   exit 1

@@ -52,15 +52,29 @@ let
         exit 1
       fi
       # Same rule as apply: reuse the one waiting cleanup branch, else start one.
-      start=$(git branch --show-current) branch=""
+      start=$(git branch --show-current) waiting=()
       for b in $(git for-each-ref --format='%(refname:short)' refs/heads/cleanup/); do
-        [[ "$(git cherry main "$b")" == *+* ]] && branch=$b
+        if [[ "$(git cherry main "$b")" == *+* ]]; then waiting+=("$b"); fi
       done
+      if [ "''${#waiting[@]}" -gt 1 ]; then
+        notify-send -a "Web apps" "More than one change is waiting" "Run apply first; it explains what to do."
+        exit 1
+      fi
+      branch=''${waiting[0]:-}
+      # If anything below fails, undo the half-saved file and go back.
+      undo() {
+        rm -f "$file.new"
+        git checkout -q HEAD -- "$file" || true
+        git switch -q "$start" || true
+        notify-send -a "Web apps" "$name wasn't saved" "nixos-config is back as it was."
+      }
+      trap undo ERR
       if [ -n "$branch" ]; then git switch -q "$branch"; else git switch -q -c "cleanup/webapps-$(date +%m%d-%H%M)" main; fi
       jq --arg id "$id" --arg n "$name" --arg u "$url" '. + [{id: $id, name: $n, url: $u}]' "$file" >"$file.new"
       mv "$file.new" "$file"
       git commit -q -m "webapps: add $name" -- "$file"
       git switch -q "$start"
+      trap - ERR
 
       if zenity --question --title="Add web app" --text="$name saved. Run apply now to install it?"; then
         exec ghostty --gtk-single-instance=false --class=com.ghostty.floating \

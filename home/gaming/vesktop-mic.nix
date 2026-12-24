@@ -17,15 +17,29 @@ let
       pkgs.jq
     ];
     text = ''
+      # Streams push-to-talk muted; ones muted by hand aren't in here.
+      held="$XDG_RUNTIME_DIR/vesktop-mic-held"
+      streams() {
+        pw-dump | jq -r '.[] | .info.props? // {}
+          | select(."media.class" == "Stream/Input/Audio" and ."node.name" == "vesktop")
+          | ."object.id"'
+      }
       case "''${1:-}" in
-        mute) m=1 ;;
-        unmute) m=0 ;;
-        toggle) m=toggle ;;
+        mute)
+          streams | while read -r id; do
+            [[ $(wpctl get-volume "$id") == *MUTED* ]] && continue
+            echo "$id" >>"$held"
+            wpctl set-mute "$id" 1
+          done ;;
+        unmute)
+          [ -f "$held" ] || exit 0
+          while read -r id; do wpctl set-mute "$id" 0 || true; done <"$held"
+          rm -f "$held" ;;
+        toggle)
+          rm -f "$held"
+          streams | while read -r id; do wpctl set-mute "$id" toggle; done ;;
         *) echo "usage: vesktop-mic mute|unmute|toggle" >&2; exit 1 ;;
       esac
-      pw-dump | jq -r '.[] | .info.props? // {}
-        | select(."media.class" == "Stream/Input/Audio" and ."node.name" == "vesktop")
-        | ."object.id"' | while read -r id; do wpctl set-mute "$id" "$m"; done
     '';
   };
 
