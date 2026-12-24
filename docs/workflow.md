@@ -16,7 +16,8 @@ save      # build-check, then commit tracked changes as-is (no switch, no push)
 `~/.cache/nixos-sync/last-<command>.log`, and the path is printed on failure.
 Each first makes sure ~/nixos-config is on an up-to-date `main`: it switches to
 `main` only from a clean tree, then `git pull --ff-only`, and stops with a
-message if either fails. `update` and `dotsync` also need a clean tree. If the
+message if either fails. `update` and `dotsync` also need a clean tree, and `apply`
+needs one in all three repos (nixos-config, dotfiles, nixos-private). If the
 update or rebuild fails, flake.lock is restored and nothing is committed.
 On success `update`
 commits **only flake.lock** ("flake: update inputs") and pushes, then says if a

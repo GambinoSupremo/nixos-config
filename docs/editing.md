@@ -24,12 +24,47 @@ is no second Nix server to install through Mason. The formatter version follows
 to the file that owns the feature; avoid repeating options across modules.
 Keep comments short and explain constraints rather than restating the code.
 
+## Recipes
+
+Search first: `rg -i NAME ~/nixos-config ~/Projects/dotfiles`. It shows whether
+the thing already exists and everywhere it is used.
+
+| To | Do |
+|---|---|
+| Add an app or tool | One line in `nixos/base/packages.nix`. If it needs settings, give it a module instead |
+| Add a command of your own | Copy `home/desktop/remind.nix`. Over about 15 lines, put the script in its own `.sh` file and load it with `builtins.readFile` |
+| Add a background program | Copy `home/gaming/game-dnd.nix`. If it needs the desktop session, also restart it in `home/desktop/session-start.nix` |
+| Add a switch | Define it in `nixos/base/options.nix`, turn it on in `nixos/hosts/desktop/configuration.nix`, wrap the module in `lib.mkIf` |
+| Change a key | `home/desktop/umbriel/config.toml` and `~/Projects/dotfiles/hypr/bind.lua`. A new action also needs a name in `home/desktop/umbriel/shortcut-list.nix` |
+| Replace a monitor | `nixos/hosts/desktop/displays.nix` (names from `umbriel outputs`), then size and position in `umbriel/config.toml`, `home/desktop/dotfiles.nix` and `hypr/monitor.lua`. The `ultrawide` command in `gaming.nix` and `limine-wallpaper.nix` hold sizes too |
+| Change the coding font | Run `font`. The one in `noctalia/config.toml` only applies to a new install |
+| Remove an app | Search as above and clear every match. Its data stays in your home folder |
+
+New files must be known to git (`git add`) or the build can't see them.
+
+## House style
+
+- **One job per file**, with a plain comment on top saying what it does. Each
+  folder's `default.nix` lists its files with a short note.
+- **Lists of imports are written out**, never automatic, and stay in order.
+- **Switches, not host checks.** Optional things use `gav.features.*`. Nothing in
+  `home/` or `nixos/` asks whether it is running on the VM.
+- **A feature keeps its settings together**, including its environment variables.
+- **Scripts:** `writeShellApplication`, with everything it runs in `runtimeInputs`.
+  One helper file sits beside its module; several go in a folder named after it.
+- **Programs by path:** `lib.getExe pkgs.foo`, or `lib.getExe' pkgs.foo "name"`.
+- **Packages:** `pkgs.foo` spelled out. `with pkgs;` only for the long lists.
+- **Own packages** live in `nixos/packages/` and are loaded with `pkgs.callPackage`.
+- **App config stays in its own format** (TOML, Lua) when the app or its checks read
+  it. Don't rewrite it in Nix.
+- **Don't restate defaults**, unless the comment says why it matters.
+
 ## What becomes live
 
 | Files | When changes take effect |
 |---|---|
 | NixOS and home-manager modules | After `apply` |
-| Compositor and terminal dotfiles | After push, input refresh, and rebuild; `apply` handles this |
+| Compositor and terminal dotfiles | After `apply`, which builds from the local checkout |
 | Neovim files in the dotfiles checkout | Live symlink; restart Neovim |
 | Zed project settings and EditorConfig | When the editor reads the project |
 | Noctalia seed files | First activation only; existing runtime files are preserved |
@@ -52,8 +87,9 @@ nix flake check --no-write-lock-file
 
 For unpushed compositor edits, add
 `--override-input dotfiles path:/home/gav/Projects/dotfiles --no-write-lock-file`
-to the build commands. This tests the local checkout without refreshing the
-committed input. `apply` uses the pushed, lock-pinned input.
+to the builds and to `nix flake check`. This tests the local checkout without
+refreshing the committed input. `apply` builds from the local commits too, but
+doesn't run `nix flake check`, so run that yourself after changing keys or menus.
 
 Keep one pending `cleanup/*` branch per repo. Commit there, return to clean
 `main`, then run `apply` when ready. Do not reorder module imports casually:

@@ -12,6 +12,7 @@ A missing journal entry is inconclusive. See [recovery](recovery.md) to test a r
 | A user service failed | `systemctl --user --failed` |
 | Menu or bar disappeared | `systemctl --user status noctalia.service` |
 | Missing menu entry | `sysmenu hidden` |
+| An app kept its old colors | `theme check` |
 | Umbriel config error | `umbriel config validate -c ~/.config/umbriel/config.toml` |
 | Hyprland error while logged into Hyprland | `hyprctl configerrors` |
 | Backup is late | `systemctl --user list-timers nas-backup.timer` |

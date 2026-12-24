@@ -30,7 +30,7 @@ Noctalia runs as a user service. The greeter uses greetd.
   force `QT_STYLE_OVERRIDE` on every session. All compositors set
   `QT_QPA_PLATFORMTHEME=qt6ct`, so Qt 6 apps get the Noctalia palette from
   qt6ct.conf (home/theming/gtk-cursor.nix).
-- **Electron apps**: `NIXOS_OZONE_WL=1` (amd.nix) puts them on Wayland.
+- **Electron apps**: `NIXOS_OZONE_WL=1` (base/desktop.nix) puts them on Wayland.
   Signal must launch with `--password-store=gnome-libsecret` everywhere or
   the keyring backend flips between sessions and loses the encryption key.
 - **Mullvad**: the GUI doesn't autostart (~700 MB for a tray icon); the daemon
@@ -43,7 +43,7 @@ Noctalia runs as a user service. The greeter uses greetd.
 
 ## Not in nixpkgs (checked during migration)
 
-keeper-password-manager, lunatask, moondeckbuddy, opencode-bin, fluxer.
+keeper-password-manager, moondeckbuddy, opencode-bin, fluxer.
 Since then cider came and went (`cider-2`, removed 2026-11-16; Millennium was added via its own flake
 input, dropped 2026-10-24, back 2026-12-02 as nixpkgs `steamWithMillennium`). Flatpak was switched off 2026-11-16 (nothing used it). The full
 CachyOS→nixpkgs name-mapping tables from the migration live in git history

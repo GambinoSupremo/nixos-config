@@ -1,4 +1,4 @@
-# The `theme` command: each theme is a color palette plus a wallpaper folder
+# The `theme` command (`theme check` finds apps that didn't follow): each theme is a color palette plus a wallpaper folder
 # in ~/Pictures/themes. The list is theme-list.nix; modules can hook changes.
 {
   config,
@@ -9,6 +9,7 @@
 }:
 
 let
+  noctalia = config.programs.noctalia.package;
   themeList = import ./theme-list.nix;
   themeSlugs = map (t: lib.removePrefix "themes/" t.dir) (
     builtins.filter (t: t.dir != "themes") themeList
@@ -43,9 +44,19 @@ let
     done
   '';
 
+  theme-check = pkgs.writeShellApplication {
+    name = "theme-check";
+    runtimeInputs = [
+      pkgs.python3
+      noctalia
+    ];
+    text = "exec python3 -I ${./scripts/theme-check.py} ${noctalia}/share/noctalia/assets/templates/builtin.toml";
+  };
+
   theme = pkgs.writeShellApplication {
     name = "theme";
     runtimeInputs = [
+      theme-check
       pkgs.alerts
       pkgs.util-linux # flock
     ];

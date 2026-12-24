@@ -49,6 +49,13 @@
     listArg = "light";
   }
   {
+    id = "style.check";
+    title = "Check theme colors";
+    glyph = "checklist";
+    sub = "Which apps follow the current theme";
+    run = "term 'theme check'";
+  }
+  {
     id = "style.add";
     title = "Add theme from GitHub";
     glyph = "brand-github";

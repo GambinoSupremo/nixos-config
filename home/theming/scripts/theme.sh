@@ -108,6 +108,7 @@ case "${1:-}" in
     shift
     exec theme-install "$@"
     ;;
+  check) exec theme-check ;;
   "") exec sysmenu style.theme ;;
 esac
 

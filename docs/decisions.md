@@ -1,4 +1,7 @@
-# Cleanup decisions — 2026-07-14
+# Decision history (archive)
+
+What was decided when, oldest first. Entries aren't updated, so older ones describe
+setups that are gone. For how things work now, read [notes](notes.md) and the code.
 
 Judgment calls from the deep-cleanup pass. Pairs with dotfiles/DECISIONS.md.
 
@@ -137,3 +140,12 @@ Judgment calls from the deep-cleanup pass. Pairs with dotfiles/DECISIONS.md.
 ## 2026-12-23
 - Mango and Niri removed (options, stream scripts, dotfiles folders). Both had been
   off since 2026-11-15; the last versions are in git history before this date.
+
+## 2026-12-24
+- Structure review: keeping the plain flake with written-out imports. flake-parts,
+  auto-import and per-module enable options solve problems of many-machine setups
+  and cost readability here.
+- Host checks in home/ replaced by `gav.features` switches; two new ones, dictation
+  and sync. House style and recipes are in docs/editing.md.
+- A stream now refuses to start when its virtual screen can't be made, instead of
+  streaming the real monitor.

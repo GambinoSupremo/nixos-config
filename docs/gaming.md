@@ -6,7 +6,7 @@
 | Fullscreen stutter | Keep variable refresh off on the Alienware |
 | HDR game looks SDR | `hdr-game %command%` launch option, then HDR in the game's settings |
 | Discord hears in-game chat | `home/gaming/vesktop-mic.nix` and `vesktop-ptt.py` |
-| Notifications during games | `home/gaming/game-dnd.py` and the user service |
+| Do Not Disturb turns itself on | Expected in fullscreen games: `home/gaming/game-dnd.py` |
 | Steam opens on the wrong display | Umbriel games.toml or Hyprland rule.lua |
 | Stream leaves windows on the wrong output | The current desktop's stream script under `nixos/features/sunshine/` |
 

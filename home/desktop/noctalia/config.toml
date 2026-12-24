@@ -1,3 +1,5 @@
+# First-run copy: editing this won't change a desktop that already has settings.
+# Only the plugin and template lists below are synced on every apply.
 [bar.default]
 # Solid theme-coloured strip: logo + workspaces | clock | status icons.
 background_opacity = 1.0
@@ -184,7 +186,7 @@ telemetry_enabled = false
     transparency_mode = "glass"
     wallpaper_placement = "floating"
 
-    # Region capture → Satty for annotation (satty config in home/apps/programs.nix).
+    # Region capture → Satty for annotation (satty config in home/apps/app-settings.nix).
     [shell.screenshot]
     freeze_screen = true
     pipe_to_command = true

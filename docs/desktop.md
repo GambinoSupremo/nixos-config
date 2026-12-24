@@ -8,7 +8,7 @@
 | Change Hyprland layout or keys | `~/Projects/dotfiles/hypr/` |
 | Change application startup order | `home/desktop/umbriel/comms-autostart.sh` or `hypr/autostart.lua` |
 | Add a menu entry | The matching file in `home/desktop/menu/` |
-| Change the bar defaults | `home/desktop/noctalia/` |
+| Change the bar on a new install | `home/desktop/noctalia/config.toml` (a running desktop: Noctalia's settings) |
 
 Display identities feed both active desktops. Nix fills the Umbriel templates
 and generates Hyprland's `displays.lua`. Resolution, scaling and placement

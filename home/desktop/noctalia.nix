@@ -17,6 +17,8 @@ let
       url = "https://raw.githubusercontent.com/noctalia-dev/community-templates/a86865816f37812fd2838dea73a7b859d2b34832/${path}";
       inherit hash;
     };
+  # Plugins and templates are listed once, in the first-run copy.
+  seed = lib.importTOML ./noctalia/config.toml;
   syncData = pkgs.writeText "noctalia-sync.json" (
     builtins.toJSON {
       inherit (cfg) plugins userTemplates;
@@ -30,85 +32,21 @@ in
     plugins = lib.mkOption {
       description = "Noctalia plugin IDs to ensure are enabled.";
       type = lib.types.listOf lib.types.str;
-      default = [
-        "gav/sysmenu"
-        "gav/shortcuts"
-        "gav/status"
-        "gav/workspaces"
-        "noctalia/bongocat"
-        "omerfuyar/overview"
-      ];
+      default = seed.plugins.enabled;
     };
     templates.builtin = lib.mkOption {
       description = "Enabled Noctalia built-in app templates.";
       type = lib.types.listOf lib.types.str;
-      default = [
-        "btop"
-        "gtk3"
-        "gtk4"
-        "ghostty"
-        "hyprland"
-        "kcolorscheme"
-        "luciole"
-        "qt"
-        "umbriel"
-      ];
+      default = seed.theme.templates.builtin_ids;
     };
     templates.community = lib.mkOption {
       description = "Enabled Noctalia community app templates.";
       type = lib.types.listOf lib.types.str;
-      default = [
-        "sone"
-        "discord"
-        "obsidian"
-        "zed"
-        "obs"
-        "lazygit"
-        "neovim"
-        "spicetify-noctalia"
-      ];
+      default = seed.theme.templates.community_ids;
     };
     userTemplates = lib.mkOption {
       description = "Custom Noctalia user templates synced to live settings.";
-      default = {
-        shell_prompt = {
-          input_path = "~/.config/noctalia/templates/prompt.toml";
-          output_path = "~/.config/starship.toml";
-        };
-        browser_palette = {
-          input_path = "~/.config/noctalia/templates/browser.json";
-          output_path = "~/.cache/wal/colors.json";
-          post_hook = "noctalia firefox-theme update";
-        };
-        zen_chrome = {
-          input_path = "~/.config/noctalia/templates/zen-userChrome.css";
-          output_path = "~/.cache/noctalia/zen-browser/zen-userChrome.css";
-        };
-        zen_content = {
-          input_path = "~/.config/noctalia/templates/zen-userContent.css";
-          output_path = "~/.cache/noctalia/zen-browser/zen-userContent.css";
-        };
-        desktop_palette = {
-          input_path = "~/.config/noctalia/templates/desktop-palette.json";
-          output_path = "~/.cache/noctalia/desktop-palette.json";
-          post_hook = "";
-        };
-        papirus = {
-          input_path = "~/.config/noctalia/templates/papirus-accent";
-          output_path = "~/.cache/noctalia/papirus-accent";
-          post_hook = "papirus-accent";
-        };
-        steam = {
-          input_path = "~/.config/noctalia/templates/steam.css";
-          output_path = "~/.local/share/Steam/millennium/themes/Material-Theme/css/main/colors/matugen.css";
-          post_hook = "steam-recolour";
-        };
-        tmux = {
-          input_path = "~/.config/noctalia/templates/tmux.conf";
-          output_path = "~/.config/tmux/themes/noctalia.conf";
-          post_hook = "tmux source-file -q ~/.config/tmux/themes/noctalia.conf 2>/dev/null || true";
-        };
-      };
+      default = seed.theme.templates.user;
       type = lib.types.attrsOf (
         lib.types.submodule {
           options = {
@@ -185,94 +123,13 @@ in
     '';
 
     # Restart Noctalia when plugin code changes, and sync declared plugins + templates.
+    # A failure is reported and retried on the next apply; it never blocks one.
     home.activation.syncNoctalia = lib.hm.dag.entryAfter [ "linkGeneration" "starshipConfig" ] ''
-            export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-            if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
-              for s in "$XDG_RUNTIME_DIR"/wayland-*; do
-                [ -S "$s" ] && { export WAYLAND_DISPLAY="''${s##*/}"; break; }
-              done
-            fi
-            n=${config.programs.noctalia.package}/bin/noctalia
-            pdir="${config.xdg.dataHome}/noctalia/plugins"
-            stamp="${config.xdg.cacheHome}/noctalia-plugin-targets"
-
-            if [ -d "$pdir" ]; then
-              cur=$(for p in "$pdir"/*; do [ -e "$p" ] && printf '%s=%s\n' "$(basename "$p")" "$(readlink -f "$p")"; done | sort)
-              if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$cur" ]; then
-                if ${pkgs.systemd}/bin/systemctl --user is-active -q noctalia.service 2>/dev/null; then
-                  run ${pkgs.systemd}/bin/systemctl --user restart noctalia.service || true
-                  for _ in 1 2 3 4 5 6; do
-                    $n msg config-get plugins.enabled >/dev/null 2>&1 && break
-                    sleep 0.5
-                  done
-                fi
-              fi
-              run mkdir -p "$(dirname "$stamp")"
-              printf '%s\n' "$cur" >"$stamp"
-            fi
-
-            if $n msg config-get plugins.enabled >/dev/null 2>&1; then
-              run ${pkgs.python3}/bin/python3 -I - "$n" "${syncData}" <<'PY' || true
-      import json, subprocess, sys, tomllib
-
-      noctalia, data_path = sys.argv[1], sys.argv[2]
-      want = json.load(open(data_path))
-
-      def get_toml(key):
-          r = subprocess.run([noctalia, "msg", "config-get", key], capture_output=True, text=True)
-          if r.returncode != 0 or not r.stdout.strip():
-              return None
-          txt = r.stdout.strip()
-          try:
-              return tomllib.loads(f"v = {txt}")["v"]
-          except Exception:
-              try:
-                  return tomllib.loads(txt)
-              except Exception:
-                  return None
-
-      def toml_str(s):
-          return "'" + s + "'" if "'" not in s else json.dumps(s)
-
-      def toml_list(xs):
-          return "[ " + ", ".join(toml_str(x) for x in xs) + " ]"
-
-      def set_val(key, raw):
-          subprocess.run([noctalia, "msg", "config-set", key, raw], check=False, stdout=subprocess.DEVNULL)
-
-      enabled = get_toml("plugins.enabled") or []
-      for pid in want["plugins"]:
-          if pid not in enabled:
-              subprocess.run([noctalia, "msg", "plugins", "enable", pid], check=False, stdout=subprocess.DEVNULL)
-
-      changed_templates = False
-      for key, field in [
-          ("theme.templates.builtin_ids", "builtinTemplates"),
-          ("theme.templates.community_ids", "communityTemplates"),
-      ]:
-          cur = get_toml(key)
-          if cur is not None and sorted(cur) != sorted(want[field]):
-              set_val(key, toml_list(want[field]))
-              changed_templates = True
-
-      cur_user = get_toml("theme.templates.user") or {}
-      for name, tpl in want["userTemplates"].items():
-          existing = cur_user.get(name) if isinstance(cur_user, dict) else None
-          cur_out = existing.get("output_path") if isinstance(existing, dict) else None
-          if not isinstance(existing, dict) or existing.get("input_path") != tpl["input_path"]:
-              set_val(f"theme.templates.user.{name}.input_path", toml_str(tpl["input_path"]))
-              changed_templates = True
-          if cur_out != [tpl["output_path"]]:
-              set_val(f"theme.templates.user.{name}.output_path", toml_list([tpl["output_path"]]))
-              changed_templates = True
-          if not isinstance(existing, dict) or existing.get("post_hook", "") != tpl["post_hook"]:
-              set_val(f"theme.templates.user.{name}.post_hook", toml_str(tpl["post_hook"]))
-              changed_templates = True
-
-      if changed_templates:
-          subprocess.run([noctalia, "msg", "templates-apply"], check=False, stdout=subprocess.DEVNULL)
-      PY
-            fi
+      run ${lib.getExe pkgs.python3} -I ${./noctalia/sync.py} \
+        ${lib.getExe config.programs.noctalia.package} \
+        ${lib.getExe' pkgs.systemd "systemctl"} \
+        ${syncData} ${config.xdg.dataHome}/noctalia/plugins ${config.xdg.cacheHome}/noctalia-plugin-targets \
+        || warnEcho "Noctalia settings didn't fully sync; the next apply tries again."
     '';
   };
 }
