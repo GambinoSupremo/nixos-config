@@ -2,7 +2,7 @@
 log="$HOME/.local/share/Steam/logs/streaming_log.txt"
 flag="$XDG_RUNTIME_DIR/remoteplay-active"
 set -o pipefail # so systemd restarts this if tail dies
-hasScreen() { @wlr_randr@/bin/wlr-randr --json | @jq@/bin/jq -e 'any(.[]; .name == "SUNSHINE")' >/dev/null; }
+hasScreen() { @wlr_randr@/bin/wlr-randr --json | @jq@/bin/jq -e 'any(.[]; .name == "SUNSHINE" and .enabled)' >/dev/null; }
 # Restarted mid-stream: keep the flag, so the end of the stream still cleans up.
 hasScreen || rm -f "$flag"
 @coreutils@/bin/tail -F -n0 "$log" 2>/dev/null | while IFS= read -r line; do

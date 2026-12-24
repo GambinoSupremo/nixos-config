@@ -32,6 +32,7 @@ let
       pkgs.zbar
       pkgs.alerts
       pkgs.procps
+      pkgs.util-linux # flock
     ];
     text = ''
       n() { noctalia msg "$@"; }
@@ -51,6 +52,12 @@ let
       record() {
         local dir=$HOME/Videos/Recordings audio=() file pid
         mkdir -p "$dir"
+        # Only one at a time, or Stop would lose track of the first.
+        exec 8>"$rec_state.lock"
+        if ! flock -n 8 || recording; then
+          notify-send -a Recorder "Already recording" "Stop that one first."
+          return 1
+        fi
         case "$(recaudio current)" in
           Mic) audio=(-a default_input) ;;
           Both) audio=(-a "default_output|default_input") ;;
@@ -58,7 +65,7 @@ let
           *) audio=(-a default_output) ;;
         esac
         file=$dir/$(date +%F_%H-%M-%S).mp4
-        gpu-screen-recorder "$@" "''${audio[@]}" -o "$file" >/dev/null 2>&1 &
+        gpu-screen-recorder "$@" "''${audio[@]}" -o "$file" >/dev/null 2>&1 8>&- &
         pid=$!
         sleep 1
         if ! kill -0 "$pid" 2>/dev/null; then
@@ -66,6 +73,7 @@ let
           return 1
         fi
         printf '%s\n%s\n' "$pid" "$file" >"$rec_state"
+        exec 8>&-
         n osd-show player-record "Recording" >/dev/null
       }
       in_umbriel() { [ -n "''${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ]; }

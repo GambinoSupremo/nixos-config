@@ -15,6 +15,7 @@ from pathlib import Path
 noctalia, systemctl, data, plugin_dir, stamp = sys.argv[1:]
 want = json.loads(Path(data).read_text())
 plugin_dir, stamp = Path(plugin_dir), Path(stamp)
+pending = stamp.with_name(stamp.name + ".pending")
 failures = []
 
 # Activation can run outside the desktop session; find the display ourselves.
@@ -93,6 +94,7 @@ def sync_plugins():
 
 def sync_templates():
     changed = False
+    pending.parent.mkdir(parents=True, exist_ok=True)
     for key, field in (("builtin_ids", "builtinTemplates"), ("community_ids", "communityTemplates")):
         key = f"theme.templates.{key}"
         current = get(key)
@@ -116,8 +118,14 @@ def sync_templates():
         if current.get("post_hook", "") != template["post_hook"]:
             change("config-set", f"{key}.post_hook", quote(template["post_hook"]))
             changed = True
+    # Remembered until it works, since the settings will already match next time.
     if changed:
+        pending.touch()
+    if pending.exists():
+        before = len(failures)
         change("templates-apply")
+        if len(failures) == before:
+            pending.unlink()
 
 
 restart_for_new_plugins()

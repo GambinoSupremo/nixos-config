@@ -15,29 +15,46 @@ let
       pkgs.pipewire
       pkgs.wireplumber
       pkgs.jq
+      pkgs.gnugrep
+      pkgs.util-linux # flock
     ];
     text = ''
-      # Streams push-to-talk muted; ones muted by hand aren't in here.
+      started=''${EPOCHREALTIME/./}
+      # Streams push-to-talk muted, as "<id> <serial>"; ones muted by hand aren't in here.
       held="$XDG_RUNTIME_DIR/vesktop-mic-held"
+      # One at a time. A press that gets here after its own release does nothing.
+      exec 9>"$held.lock"
+      flock 9
+      # IDs get reused by other apps, serials never do.
       streams() {
         pw-dump | jq -r '.[] | .info.props? // {}
           | select(."media.class" == "Stream/Input/Audio" and ."node.name" == "vesktop")
-          | ."object.id"'
+          | "\(."object.id") \(."object.serial")"'
       }
       case "''${1:-}" in
         mute)
-          streams | while read -r id; do
-            [[ $(wpctl get-volume "$id") == *MUTED* ]] && continue
-            echo "$id" >>"$held"
-            wpctl set-mute "$id" 1
+          released=$(cat "$held.released" 2>/dev/null || echo 0)
+          [ "$started" -gt "$released" ] || exit 0
+          streams | while read -r id serial; do
+            volume=$(wpctl get-volume "$id") || continue
+            [[ $volume == *MUTED* ]] && continue
+            echo "$id $serial" >>"$held"
+            wpctl set-mute "$id" 1 || true
           done ;;
         unmute)
-          [ -f "$held" ] || exit 0
-          while read -r id; do wpctl set-mute "$id" 0 || true; done <"$held"
-          rm -f "$held" ;;
+          echo "$started" >"$held.released"
+          [ -s "$held" ] || exit 0
+          current=$(streams)
+          failed=""
+          while read -r row; do
+            grep -qxF -- "$row" <<<"$current" || continue # that stream is gone
+            wpctl set-mute "''${row%% *}" 0 || failed+="$row"$'\n'
+          done <"$held"
+          # Anything that failed is tried again on the next release.
+          printf '%s' "$failed" >"$held" ;;
         toggle)
           rm -f "$held"
-          streams | while read -r id; do wpctl set-mute "$id" toggle; done ;;
+          streams | while read -r id _; do wpctl set-mute "$id" toggle; done ;;
         *) echo "usage: vesktop-mic mute|unmute|toggle" >&2; exit 1 ;;
       esac
     '';

@@ -73,8 +73,9 @@ let
       jq --arg id "$id" --arg n "$name" --arg u "$url" '. + [{id: $id, name: $n, url: $u}]' "$file" >"$file.new"
       mv "$file.new" "$file"
       git commit -q -m "webapps: add $name" -- "$file"
-      git switch -q "$start"
       trap - ERR
+      git switch -q "$start" \
+        || notify-send -a "Web apps" "$name is saved" "But nixos-config couldn't switch back to $start."
 
       if zenity --question --title="Add web app" --text="$name saved. Run apply now to install it?"; then
         exec ghostty --gtk-single-instance=false --class=com.ghostty.floating \

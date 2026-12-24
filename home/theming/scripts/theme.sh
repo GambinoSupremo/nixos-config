@@ -11,7 +11,8 @@ state="$sdir/theme-current"
 added_thumbs="${XDG_CACHE_HOME:-$HOME/.cache}/theme-thumbs"
 
 current() { cat "$state" 2>/dev/null || echo Wallpaper; }
-field() { grep -m1 "^$1|" <<<"$themes" | cut -d'|' -f"$2"; }
+row_of() { awk -F'|' -v n="$1" '$1 == n && !seen { print; seen = 1 }' <<<"$themes"; }
+field() { row_of "$1" | cut -d'|' -f"$2"; }
 names() { awk -F'|' -v m="$1" '$2 == m { print $1 }' <<<"$themes"; }
 mode_of() {
   local m
@@ -22,7 +23,8 @@ other() { [ "$1" = dark ] && echo light || echo dark; }
 
 apply() {
   local line name mode source palette dir
-  line=$(grep -m1 "^$1|" <<<"$themes") || {
+  line=$(row_of "$1")
+  [ -n "$line" ] || {
     echo "unknown theme: $1" >&2
     exit 1
   }

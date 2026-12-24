@@ -68,6 +68,7 @@ New files must be known to git (`git add`) or the build can't see them.
 | Neovim files in the dotfiles checkout | Live symlink; restart Neovim |
 | Zed project settings and EditorConfig | When the editor reads the project |
 | Noctalia seed files | First activation only; existing runtime files are preserved |
+| Plugin and app template lists in `noctalia/config.toml` | Every `apply` |
 | Hyprland plugins | After rebuild and logout/login |
 
 Edit source files in the repos, not generated links under `~/.config`.

@@ -36,7 +36,7 @@ if awk -F'|' -v n="$name" -v d="theme-added/$slug" -v p="$pal" \
   say "$name is too close to another theme" "Pick another name."
   exit 1
 fi
-if theme list | cut -f1 | grep -qxF "$name" && ! grep -q "^$name|" "$added" 2>/dev/null; then
+if theme list | cut -f1 | grep -qxF "$name" && ! cut -d'|' -f1 "$added" 2>/dev/null | grep -qxF -- "$name"; then
   say "$name already exists" "Pick another name."
   exit 1
 fi
@@ -71,7 +71,7 @@ img=$(find "$walls" -type f | sort | head -1)
 
 mkdir -p "$sdir"
 {
-  grep -v "^$name|" "$added" 2>/dev/null || true
+  awk -F'|' -v n="$name" '$1 != n' "$added" 2>/dev/null || true
   echo "$name|$mode|custom|$pal|theme-added/$slug"
 } >"$added.new"
 mv "$added.new" "$added"

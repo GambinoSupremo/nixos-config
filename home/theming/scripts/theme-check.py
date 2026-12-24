@@ -67,6 +67,10 @@ for name, entries in sorted(apps.items()):
     elif not found:
         stale += 1
         print(f"✗  {name}: no theme file yet ({paths[0]})")
+    elif name not in live.get("community_ids", []) and len(found) < len(paths):
+        # Community templates list many apps' folders, so gaps there are normal.
+        stale += 1
+        print(f"✗  {name}: missing {next(p for p in paths if p not in found)}")
     else:
         old = [p for p in found if not (accent.search(t := p.read_text(errors="replace")) or canvas.search(t))]
         stale += bool(old)
