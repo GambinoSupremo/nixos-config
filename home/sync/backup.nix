@@ -116,6 +116,18 @@ let
     done
     hc_ping ""
   '';
+
+  # One alert per dry spell: the last success it was sent for is remembered.
+  age-check = pkgs.writeShellApplication {
+    name = "nas-backup-age";
+    runtimeInputs = [
+      pkgs.alerts
+      pkgs.coreutils
+      pkgs.jq
+      pkgs.systemd
+    ];
+    text = builtins.readFile ./backup-age.sh;
+  };
 in
 lib.mkIf osConfig.gav.features.sync.enable {
   home.packages = [ setup ];
@@ -128,6 +140,22 @@ lib.mkIf osConfig.gav.features.sync.enable {
       Nice = 10;
       IOSchedulingClass = "idle";
     };
+  };
+
+  systemd.user.services.nas-backup-age = {
+    Unit.Description = "Warn when the last good NAS backup is over three days old";
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe age-check;
+    };
+  };
+  systemd.user.timers.nas-backup-age = {
+    Unit.Description = "Check the age of the last NAS backup";
+    Timer = {
+      OnStartupSec = "10m";
+      OnUnitActiveSec = "6h";
+    };
+    Install.WantedBy = [ "timers.target" ];
   };
 
   # Persistent: if the PC was off at midnight, it runs soon after the next login.
