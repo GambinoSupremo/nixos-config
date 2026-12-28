@@ -102,5 +102,14 @@ in
     "autostart/mullvad-vpn.desktop" = hidden;
     "autostart/signal.desktop" = hidden;
     "autostart/vesktop.desktop" = hidden;
+
+    # --- LocalSend, waiting in the tray from login ---
+    "autostart/localsend_app.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=LocalSend
+      Exec=localsend_app --hidden
+      Icon=localsend
+    '';
   };
 }
