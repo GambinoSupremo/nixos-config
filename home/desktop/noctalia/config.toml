@@ -12,7 +12,7 @@ capsule_thickness = 0.96
 start = [ "control-center", "gav/workspaces:workspaces" ]
 center = [ "weather", "clock", "cat" ] # the clock is anchored dead centre
 # Only tray, network and volume are permanent; the rest appear when they matter.
-end = [ "gav/status:dictating", "privacy", "notifications", "gav/status:update", "media", "tray", "network", "volume" ] # volume stays far right
+end = [ "privacy", "notifications", "gav/status:update", "media", "tray", "network", "volume" ] # volume stays far right
 color = "on_surface"
 font_weight = 400
 margin_edge = 0

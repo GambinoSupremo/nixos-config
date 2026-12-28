@@ -67,7 +67,7 @@ lib.mkMerge [
       settings = {
         state_file = "auto"; # needed by `dictate toggle`
         hotkey.enabled = false; # the compositor bind does it
-        osd.enabled = false; # Noctalia shows the dictating indicator
+        osd.enabled = false; # Noctalia's privacy icon shows the mic is on
         audio.feedback = {
           enabled = true;
           theme = "subtle";
