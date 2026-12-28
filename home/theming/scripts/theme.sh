@@ -56,6 +56,13 @@ fav_toggle() {
   notify-send -a Theme -t 2000 "$name" "$said"
 }
 
+wait_noctalia() {
+  for _ in {1..60}; do
+    noctalia msg notification-dnd-status >/dev/null 2>&1 && break
+    sleep 1
+  done
+}
+
 # A different favorite each day; the day starts at 5 AM. Needs two favorites.
 daily() {
   local day list
@@ -64,13 +71,22 @@ daily() {
   [ "$(cat "$sdir/theme-daily-last" 2>/dev/null)" != "$day" ] || return 0
   mapfile -t list < <(fav_names)
   [ "${#list[@]}" -ge 2 ] || return 0
-  for _ in {1..60}; do
-    noctalia msg notification-dnd-status >/dev/null 2>&1 && break
-    sleep 1
-  done
+  wait_noctalia
   mapfile -t list < <(fav_names | grep -vxF -- "$(current)")
   THEME_NOTIFY=1 apply "${list[RANDOM % ${#list[@]}]}"
   echo "$day" >"$sdir/theme-daily-last"
+}
+# Once a day at sunset: Gruvbox, or Everforest about one evening in four.
+evening() {
+  local day pick=Gruvbox
+  [ ! -e "$sdir/theme-daily-off" ] || return 0
+  day=$(date -d '5 hours ago' +%F)
+  [ "$(cat "$sdir/theme-evening-last" 2>/dev/null)" != "$day" ] || return 0
+  [ $((RANDOM % 4)) -ne 0 ] || pick=Everforest
+  wait_noctalia
+  [ "$(current)" = "$pick" ] || THEME_NOTIFY=1 apply "$pick"
+  # After a late login the morning pick is skipped, not run on top.
+  echo "$day" | tee "$sdir/theme-daily-last" >"$sdir/theme-evening-last"
 }
 daily_toggle() {
   if [ -e "$sdir/theme-daily-off" ]; then
@@ -246,6 +262,7 @@ case "${1:-}" in
   prev) step -1 ;;
   toggle) toggle ;;
   daily) daily ;;
+  evening) evening ;;
   reset)
     save_look "" ""
     apply_look "$(current)"

@@ -10,6 +10,7 @@ let
             gaming = { inherit enable; };
             streaming = { inherit enable; };
             dictation = { inherit enable; };
+            officeLights = { inherit enable; };
             battlenetAutostart.enable = false;
           };
           programs.umbriel.package = pkgs.writeShellScriptBin "umbriel" ''echo "umbriel $*"'';
@@ -34,6 +35,7 @@ pkgs.runCommand "check-session-start" { } ''
   grep -q 'restart vesktop-ptt' umbriel
   grep -q 'restart remoteplay-watch' umbriel
   grep -q 'restart dictation-glow' umbriel
-  if grep -Eq 'sunshine|game-dnd|vesktop-ptt|dictation' vm; then exit 1; fi
+  grep -q 'restart office-lights' umbriel
+  if grep -Eq 'sunshine|game-dnd|vesktop-ptt|dictation|office-lights' vm; then exit 1; fi
   touch "$out"
 ''

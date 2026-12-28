@@ -173,6 +173,15 @@ in
       Install.WantedBy = [ "timers.target" ];
     };
 
+    # Started by office-lights at sunset.
+    systemd.user.services.theme-evening = {
+      Unit.Description = "Switch to a warm theme for the evening";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${lib.getExe theme} evening";
+      };
+    };
+
     # Custom palettes for the "custom" source.
     xdg.configFile = builtins.listToAttrs (
       map (f: {

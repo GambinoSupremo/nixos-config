@@ -30,6 +30,7 @@ in
       tuning.enable = lib.mkEnableOption "zram, ananicy-cpp, and low-priority Nix builds";
       espanso.enable = lib.mkEnableOption "Espanso Wayland text expansion";
       dictation.enable = lib.mkEnableOption "speech to text on Super+D (home/desktop/dictation.nix)";
+      officeLights.enable = lib.mkEnableOption "Hue office lights that follow the day and the theme (home/theming/office-lights.nix)";
       sync.enable = lib.mkEnableOption "NAS backup, pCloud, homelab alerts, and game and Kobo logs (home/sync)";
       battlenetAutostart.enable = lib.mkEnableOption "Battle.net background sign-in at login";
     };

@@ -63,6 +63,15 @@
     state = "theme daily state";
   }
   {
+    id = "style.lights";
+    title = "Office lights";
+    glyph = "bulb";
+    sub = "Follow the day and the theme";
+    when = "command -v office-lights >/dev/null";
+    run = "office-lights toggle";
+    state = "office-lights state";
+  }
+  {
     id = "style.check";
     title = "Check theme colors";
     glyph = "checklist";
