@@ -87,9 +87,10 @@ backup() {
   row "Next run" "${next:-Unavailable}"
   if [[ $(state nas-backup.service) == activating ]]; then row "NAS backup" Running; fi
   # Read only completion events from the user manager, including earlier boots.
+  # A backup stopped partway logs a "stop" job that is also "done"; skip those.
   if ! history=$(journalctl --user USER_UNIT=nas-backup.service -n 60 --no-pager -o json \
-      --output-fields=JOB_RESULT,UNIT_RESULT,MESSAGE_ID 2>/dev/null |
-      jq -sr 'reverse | map(select(.JOB_RESULT or .UNIT_RESULT)) |
+      --output-fields=JOB_TYPE,JOB_RESULT,UNIT_RESULT,MESSAGE_ID 2>/dev/null |
+      jq -sr 'reverse | map(select((.JOB_RESULT and .JOB_TYPE == "start") or .UNIT_RESULT)) |
         .[] | [(.JOB_RESULT // .UNIT_RESULT), (.__REALTIME_TIMESTAMP | tonumber / 1000000 | floor)] | @tsv'); then
     row "Backup history" "Unavailable"
     return

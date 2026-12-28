@@ -50,6 +50,13 @@
     interval = "monthly";
     fileSystems = [ "/" ];
   };
+  # Pop up a warning when a drive starts reporting problems.
+  services.smartd = {
+    enable = true;
+    defaults.monitored = "-a -n standby,q"; # don't wake a sleeping hard drive
+    # Needs the terminal ("wall") messages left on, or nothing is sent at all.
+    notifications.systembus-notify.enable = true;
+  };
 
   # --- NAS shares ---
   # Connect on first open, drop after 10 idle minutes, never hold up boot.

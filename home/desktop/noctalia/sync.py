@@ -92,6 +92,13 @@ def sync_plugins():
             change("plugins", "enable", plugin)
 
 
+def sync_clipboard_editor():
+    key = "shell.clipboard_image_action_command"
+    # Only fill in an empty setting; one picked by hand stays.
+    if get(key) == "":
+        change("config-set", key, quote(want["clipboardEditor"]))
+
+
 def sync_templates():
     changed = False
     pending.parent.mkdir(parents=True, exist_ok=True)
@@ -132,6 +139,7 @@ restart_for_new_plugins()
 # Not running (first install, or applying from a console): nothing live to sync.
 if running():
     sync_plugins()
+    sync_clipboard_editor()
     sync_templates()
 for failure in failures:
     print(f"noctalia sync: {failure}", file=sys.stderr)

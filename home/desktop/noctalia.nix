@@ -24,6 +24,7 @@ let
       inherit (cfg) plugins userTemplates;
       builtinTemplates = cfg.templates.builtin;
       communityTemplates = cfg.templates.community;
+      clipboardEditor = seed.shell.clipboard_image_action_command;
     }
   );
 in

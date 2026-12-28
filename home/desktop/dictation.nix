@@ -72,6 +72,7 @@ lib.mkMerge [
           enabled = true;
           theme = "subtle";
         };
+        audio.duck_media = true; # turn music and videos down while I talk
         whisper = {
           model = "${model}";
           language = "en";

@@ -20,8 +20,8 @@ another change. Keep the working generation while investigating.
 ## Test recovery without overwriting anything
 
 The nightly job copies the NAS personal share to encrypted cloud storage.
-Local desktop files need their own verified copy. The job's pre-sync step
-covers selected notebook files. A successful run alone cannot prove coverage.
+Its pre-sync step first copies selected local folders to `Backups/gavos` on that
+share: documents, pictures, local-only projects and game saves. A successful run alone cannot prove coverage.
 
 Pick one harmless backed-up file, restore to a separate empty folder and
 compare its content with the original. Record the date and result privately.
