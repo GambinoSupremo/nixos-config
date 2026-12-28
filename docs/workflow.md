@@ -19,6 +19,9 @@ Each first makes sure ~/nixos-config is on an up-to-date `main`: it switches to
 message if either fails. `update` and `dotsync` also need a clean tree, and `apply`
 needs one in all three repos (nixos-config, dotfiles, nixos-private). If the
 update or rebuild fails, flake.lock is restored and nothing is committed.
+A failed build prints a one-line cause. `update` then tries again without the
+nixpkgs update, then with only that, so one broken package doesn't block the
+rest. It says what was held back; the next `update` tries everything again.
 On success `update`
 commits **only flake.lock** ("flake: update inputs") and pushes, then says if a
 reboot is needed (kernel or modules changed) and lists failed system and user

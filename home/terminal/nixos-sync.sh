@@ -60,6 +60,43 @@ live() {
   SHELL="$BASH" script -qefa -c "$(printf '%q ' "$@")" "$log"
 }
 
+# Say in one line why a build failed. $1 is its output, the rest is the command.
+failure_kind=""
+explain_failure() {
+  local blog="$1" item="" pkg="" trace
+  shift
+  failure_kind=package
+  section "What went wrong"
+  if grep -qE "Could not resolve host|Couldn't resolve host|Connection timed out|Network is unreachable" "$blog"; then
+    failure_kind=network
+    warn "Cause: a download failed. Check the internet or VPN, then try again."
+  elif grep -q "No space left on device" "$blog"; then
+    failure_kind=disk
+    warn "Cause: the disk is full."
+  elif grep -q "Refusing to evaluate package" "$blog"; then
+    pkg=$(sed -nE "s/.*Refusing to evaluate package '([^']+)'.*/\1/p" "$blog" | head -n 1)
+    item=$(sed -nE "s/.*Refusing to evaluate package '.*because it (is marked as|has) (.*)/\2/p" "$blog" | head -n 1)
+    # The short error doesn't name the app that needs the package, the full trace does.
+    trace=$("$@" --dry-run --show-trace 2>&1 |
+      sed -nE "s/.*while evaluating derivation '([^']+)'.*/\1/p" | tail -n 1) || true
+    [[ -z "$trace" || "$trace" == "$pkg" ]] || pkg="$trace needs $pkg, which"
+    warn "Cause: $pkg is marked ${item:-unusable} in nixpkgs."
+  elif grep -q "hash mismatch in fixed-output derivation" "$blog"; then
+    item=$(sed -nE "s/.*hash mismatch in fixed-output derivation '[^']*\/[a-z0-9]{32}-([^']+)\.drv'.*/\1/p" "$blog" | head -n 1)
+    warn "Cause: the download for ${item:-a package} is not the file nixpkgs expects."
+  else
+    # Packages that only failed because of another one say "dependency failed" instead.
+    item=$(grep -B1 -E "Reason: builder failed" "$blog" |
+      sed -nE "s/.*Cannot build '[^']*\/[a-z0-9]{32}-([^']+)\.drv'.*/\1/p" | head -n 1) || true
+    if [[ -n "$item" ]]; then
+      warn "Cause: $item failed to build."
+    else
+      failure_kind=unknown
+      warn "Cause not recognised, see the error above."
+    fi
+  fi
+}
+
 # Build behind a one-line spinner; the build output only goes to the log.
 build_system() {
   local target_host="${1:-$host}" dotfiles_dir="${2:-}" private_dir="${3:-}"
@@ -107,6 +144,7 @@ build_system() {
     ok "Built in $((SECONDS - start))s (${total:-0} to build, rest downloaded or cached)"
   else
     tail -n 30 "$blog" >&2
+    explain_failure "$blog" "${cmd[@]}"
   fi
   rm -f "$blog" "$out"
   return "$rc"
@@ -133,8 +171,9 @@ show_diff() {
 }
 
 new_system=""
+# Returns 3 when the build failed, 2 when live with errors, 1 for the rest.
 nh_switch() {
-  build_system "$host" "${1:-}" "${2:-}" || return
+  build_system "$host" "${1:-}" "${2:-}" || return 3
   section "Changes"
   show_diff
   section "Activating"
@@ -247,6 +286,19 @@ after_switch() {
   fi
 }
 
+# Update only the given inputs, starting from the lock as it was. Fails if nothing moves.
+update_only() {
+  cp "$backup" flake.lock
+  quiet nix flake update "$@" --flake "$flake_dir" || restore_and_die "nix flake update failed."
+  ! cmp -s "$backup" flake.lock || return 1
+  print_changes "$backup" flake.lock
+}
+
+# $1 is nh_switch's result. Another try only helps when a package is at fault.
+can_retry() {
+  (($1 == 3)) && [[ "$failure_kind" != network && "$failure_kind" != disk ]]
+}
+
 cmd_update() {
   start_log update
   section "Checking ~/nixos-config"
@@ -261,8 +313,31 @@ cmd_update() {
   print_changes "$backup" flake.lock
 
   section "Building ($host)"
-  local rc=0
+  local rc=0 held=""
   nh_switch || rc=$?
+  # One broken package shouldn't block the rest: hold back nixpkgs, then everything else.
+  local -a others
+  mapfile -t others < <(jq -r '.nodes.root.inputs | keys[] | select(. != "nixpkgs")' "$backup")
+  if can_retry "$rc"; then
+    section "Trying again without the nixpkgs update"
+    if update_only "${others[@]}"; then
+      held="nixpkgs was held back, so most apps and the kernel are not updated yet."
+      rc=0
+      nh_switch || rc=$?
+    else
+      ok "Nothing else to update"
+    fi
+  fi
+  if can_retry "$rc"; then
+    section "Trying again with only the nixpkgs update"
+    if update_only nixpkgs; then
+      held="Only nixpkgs was updated. The rest was held back: ${others[*]}."
+      rc=0
+      nh_switch || rc=$?
+    else
+      ok "nixpkgs has no update"
+    fi
+  fi
   if ((rc == 2)); then
     commit_lock "flake: update inputs" || true
     live_with_errors "Not pushed."
@@ -278,6 +353,8 @@ cmd_update() {
     fi
   fi
   after_switch
+  [[ -z "$held" ]] ||
+    warn "$held The cause is above and in $log"
 }
 
 # The one cleanup/* branch in $PWD with commits main lacks, or empty. Checked in

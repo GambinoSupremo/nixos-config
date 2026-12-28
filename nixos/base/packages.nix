@@ -6,6 +6,7 @@ let
   soneFreshMixes = pkgs.callPackage ../packages/sone.nix { };
   nautilusBackup = pkgs.callPackage ../packages/nautilus.nix { };
   vesktopFixed = pkgs.callPackage ../packages/vesktop.nix { };
+  asepriteFixed = pkgs.callPackage ../packages/aseprite.nix { };
   keeperCommander = pkgs.callPackage ../packages/keeper-commander.nix { };
 in
 {
@@ -88,7 +89,7 @@ in
 
     # --- Creative / Game dev ---
     godot
-    aseprite
+    asepriteFixed
     pixelorama
 
     # Mullvad comes from its service (networking.nix). Don't add pkgs.mullvad:

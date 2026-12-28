@@ -111,6 +111,6 @@ lib.mkIf config.gav.features.gaming.enable {
     lutris
     wowup-cf # WoW addon manager
     mangohud
-    deadlock-mod-manager
+    (callPackage ../packages/deadlock-mod-manager.nix { })
   ];
 }
