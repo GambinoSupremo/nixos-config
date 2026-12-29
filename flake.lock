@@ -170,10 +170,10 @@
     "wallpapers": {
       "flake": false,
       "locked": {
-        "lastModified": 1798560373,
-        "narHash": "sha256-a5MdHGy42EJQGDvsIPvZPfWFdhzIqOXEKt7nRmbWrYs=",
+        "lastModified": 1798561951,
+        "narHash": "sha256-L3DJqQCid9DNSwVJHzgLrpuvy/FlsNJBsggBH2P6jvw=",
         "ref": "refs/heads/main",
-        "rev": "e682177cdef53516b4cccf97e0a41402e94d833b",
+        "rev": "1b0870cd4d14d5a098b422ec92ba1c131fb1e0f5",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/GambinoSupremo/wallpapers"
