@@ -26,9 +26,9 @@ SETTINGS = json.loads("""@settings@""")
 ACCENT_LIGHT = SETTINGS["accent"]
 
 # Minutes after midnight, color temperature in kelvin, brightness in percent.
-DAY = [(390, 2200, 25), (420, 2700, 40), (510, 3500, 70), (600, 4600, 100), (840, 4600, 100), (900, 3800, 80)]
-NIGHT = (2200, 25)
-BEDTIME = 22 * 60
+DAY = [(330, 2200, 20), (360, 2700, 40), (510, 3500, 70), (600, 4600, 100), (840, 4600, 100), (900, 3800, 80)]
+NIGHT = (2200, 20)
+WIND_DOWN, BEDTIME = 20 * 60 + 30, 21 * 60 + 30
 EVENING_BRIGHTNESS = 60
 
 
@@ -46,7 +46,7 @@ def day_key(now):
 def phase_of(minute, sunset):
     if minute < DAY[0][0] or minute >= BEDTIME:
         return "night"
-    return "evening" if minute >= sunset else "day"
+    return "evening" if minute >= min(sunset, WIND_DOWN) else "day"
 
 
 def wake_phase(now, wake):
@@ -56,6 +56,12 @@ def wake_phase(now, wake):
     if any(w["start"] <= minute <= w["end"] for w in todays):
         return "running"
     return "done" if any(minute > w["end"] for w in todays) else None
+
+
+def evening_brightness(minute):
+    """Steady until the wind-down, then dimming to the night level by bedtime."""
+    f = max(0, minute - WIND_DOWN) / (BEDTIME - WIND_DOWN)
+    return EVENING_BRIGHTNESS + (NIGHT[1] - EVENING_BRIGHTNESS) * f
 
 
 def day_light(minute):
@@ -100,7 +106,7 @@ def targets(minute, sunset, theme, accent):
     phase = phase_of(minute, sunset)
     minute -= minute % 5
     colors = theme_colors(theme, accent)
-    kelvin, bri = {"night": NIGHT, "evening": (2700, EVENING_BRIGHTNESS)}.get(phase) or day_light(minute)
+    kelvin, bri = {"night": NIGHT, "evening": (2700, evening_brightness(minute))}.get(phase) or day_light(minute)
     white = {"mirek": round(1e6 / kelvin), "bri": round(bri)}
     result = {}
     for name in SETTINGS["turns"]:
