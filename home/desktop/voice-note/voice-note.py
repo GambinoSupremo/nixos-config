@@ -23,11 +23,10 @@ from pathlib import Path
 HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "voice-note"
 CONF = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "voice-note"
 RUN = Path(os.environ["XDG_RUNTIME_DIR"]) / "voice-note"
-RAW, OUTBOX, SENT = HOME / "recording", HOME / "outbox", HOME / "sent"
+RAW, OUTBOX = HOME / "recording", HOME / "outbox"
 RECORD = os.environ.get("VOICE_NOTE_RECORDER", "pw-record").split()
 RATE = 16000
 MIN_SECONDS, MAX_SECONDS = 0.5, 30 * 60
-SENT_DAYS = 30
 
 
 def notify(text, *extra):
@@ -190,19 +189,15 @@ def send():
                 print(f"Lifelog can't be reached ({type(e).__name__}); {len(waiting)} waiting")
                 return 0
             if answer == f"saved {hashlib.sha256(data).hexdigest()}":
-                os.replace(path, SENT / path.name)
-                os.utime(SENT / path.name)
+                path.unlink()
             else:
                 print(f"{path.name}: unclear answer, kept here")
                 problems += 1
-        for old in SENT.glob("*.wav"):
-            if old.stat().st_mtime < time.time() - SENT_DAYS * 86400:
-                old.unlink()  # Lifelog confirmed its own copy a month ago
         return 1 if problems else 0
 
 
 def main(argv):
-    for d in (RAW, OUTBOX, SENT, RUN):
+    for d in (RAW, OUTBOX, RUN):
         d.mkdir(parents=True, exist_ok=True, mode=0o700)
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd in ("toggle", "cancel"):
