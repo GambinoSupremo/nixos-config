@@ -75,7 +75,7 @@ let
     runtimeEnv = {
       THEMES_LIST = lib.concatMapStringsSep "\n" (
         t: "${t.name}|${t.mode}|${t.source}|${t.palette}|${t.dir}|${t.style}|${t.font}"
-      ) themeList;
+      ) (builtins.filter (t: !(t.hidden or false)) themeList);
       THEME_THUMBS = "${thumbs}";
       THEME_HOOKS_FILE = "${themeHooksFile}";
     };
