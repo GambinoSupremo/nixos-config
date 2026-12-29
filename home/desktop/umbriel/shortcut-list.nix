@@ -24,6 +24,7 @@ let
     "spawn sysmenu style" = "Appearance and fonts";
     "spawn remind" = "Quick task in Lunatask";
     "spawn quick-thought" = "Quick thought in Obsidian";
+    "spawn voice-note toggle" = "Voice note for the journal";
     "spawn luciole" = "File manager";
     "spawn zen-beta" = "Zen browser";
     "spawn noctalia msg notification-dnd-toggle" = "Do Not Disturb";

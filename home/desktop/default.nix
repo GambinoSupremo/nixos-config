@@ -8,6 +8,7 @@
     ./window-tools.nix # screen zoom, window look toggles (Hyprland)
     ./remind.nix # Super+Shift+R / `r`: Lunatask quick add
     ./quick-thought.nix
+    ./voice-note.nix # Super+Alt+D: record a voice note
     ./espanso.nix # type :smile: and get the emoji
     ./screensaver.nix # screensaver and idle timeouts
     ./dictation.nix # Super+D speech to text

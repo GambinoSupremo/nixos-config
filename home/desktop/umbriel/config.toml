@@ -166,6 +166,7 @@ name = "battlenet"
 "Mod+Alt+t" = "spawn theme"
 "Mod+Alt+Shift+t" = "spawn theme next"
 "Mod+d" = "spawn dictate toggle"
+"Mod+Alt+d" = "spawn voice-note toggle"
 "Alt_R" = { action = "spawn dictate start", release = "spawn dictate stop", repeat = false }
 "Mod+Shift+b" = "spawn zen-beta"
 "Mod+Shift+Alt+b" = "spawn zen-beta --private-window"
