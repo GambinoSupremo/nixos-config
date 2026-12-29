@@ -49,6 +49,15 @@ def phase_of(minute, sunset):
     return "evening" if minute >= sunset else "day"
 
 
+def wake_phase(now, wake):
+    """Whether the Hue app's own wake-up fade is "running" or "done" today."""
+    minute = now.hour * 60 + now.minute
+    todays = [w for w in wake if now.strftime("%A").lower() in w["days"]]
+    if any(w["start"] <= minute <= w["end"] for w in todays):
+        return "running"
+    return "done" if any(minute > w["end"] for w in todays) else None
+
+
 def day_light(minute):
     for (m0, k0, b0), (m1, k1, b1) in pairwise(DAY):
         if minute < m1:
@@ -155,6 +164,21 @@ class Bridge:
     def sunset(self):
         return self.call("GET", "geolocation")[0]["sun_today"]["sunset_time"][:5]
 
+    def wake(self):
+        """Enabled wake-up automations for this room, in minutes after midnight."""
+        room = next(r["id"] for r in self.call("GET", "room") if r["metadata"]["name"] == SETTINGS["room"])
+        found = []
+        for item in self.call("GET", "behavior_instance"):
+            config = item["configuration"]
+            if not item["enabled"] or "fade_in_duration" not in config:
+                continue
+            at = config["when"]["time_point"].get("time")
+            if at and any(w["group"]["rid"] == room for w in config["where"]):
+                end = at["hour"] * 60 + at["minute"]
+                start = end - config["fade_in_duration"]["seconds"] // 60
+                found.append({"days": config["when"].get("recurrence_days", []), "start": start, "end": end})
+        return found
+
     def set(self, light, want, seconds):
         body = {"dimming": {"brightness": want["bri"]}, "dynamics": {"duration": int(seconds * 1000)}}
         if "mirek" in want:
@@ -174,6 +198,11 @@ class Keeper:
         self.hands_off = state.get("hands_off", {})
         self.look = state.get("look")
         self.settled = {}
+        self.first_fade = 2
+
+    def adopt(self):
+        """Take every light back gently, whatever it shows now."""
+        self.sent, self.hands_off, self.first_fade = {}, {}, 60
 
     def state(self):
         return {"sent": self.sent, "hands_off": self.hands_off, "look": self.look}
@@ -195,7 +224,7 @@ class Keeper:
             if sent == target:
                 continue
             if not sent:
-                fade = 2
+                fade = self.first_fade
             elif self.look and self.look[0] != look[0]:
                 fade = 120
             elif self.look != look:
@@ -204,6 +233,7 @@ class Keeper:
             self.sent[name] = target
             self.settled[name] = clock + fade + 10
         self.look = look
+        self.first_fade = 2
 
 
 def fullscreen():
@@ -227,6 +257,7 @@ def run():
     saved = json.loads(read(state_file) or "{}")
     keeper = Keeper(Bridge(), saved)
     sunset = saved.get("sunset", "18:00")
+    wake, woke = saved.get("wake", []), saved.get("woke")
     sunset_check = lights_check = theme_check = 0
     last = complaint = None
     while True:
@@ -235,6 +266,7 @@ def run():
             if clock >= sunset_check:
                 sunset_check = clock + 300
                 sunset = keeper.bridge.sunset()
+                wake = keeper.bridge.wake()
                 sunset_check = clock + 3600
         except (OSError, ValueError, http.client.HTTPException, LookupError) as e:
             complaint = complain(complaint, e)
@@ -249,7 +281,12 @@ def run():
             (DIR / "resume").unlink()
             keeper = Keeper(keeper.bridge)
             last = None
-        if not (DIR / "off").exists():
+        waking = wake_phase(now, wake)
+        if waking == "done" and woke != day_key(now):
+            woke = day_key(now)
+            keeper.adopt()
+            last = None
+        if not (DIR / "off").exists() and waking != "running":
             theme = read(STATE / "theme-current", "Wallpaper")
             try:
                 accent = json.loads(read(CACHE / "noctalia/desktop-palette.json"))["accent"]
@@ -265,7 +302,7 @@ def run():
                 except (OSError, ValueError, http.client.HTTPException, LookupError) as e:
                     last = (look, want)
                     complaint = complain(complaint, e)
-                new = json.dumps(keeper.state() | {"sunset": sunset})
+                new = json.dumps(keeper.state() | {"sunset": sunset, "wake": wake, "woke": woke})
                 if new != read(state_file):
                     tmp = state_file.with_suffix(".tmp")
                     tmp.write_text(new)
