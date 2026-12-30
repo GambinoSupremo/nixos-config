@@ -15,6 +15,12 @@ let
     sha256 = "1qm7zxamlvac564c3270wqqqks5wc7532q3fqi01zbfmkiq22hir";
   };
 
+  # Spots speech, so a silent recording isn't typed as "Thank you."
+  vadModel = pkgs.fetchurl {
+    url = "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin";
+    hash = "sha256-KqJpt4XutTqCmDogUB3ffB2cSOM6tjpBORrGyff7aYc=";
+  };
+
   # dictate toggle|start|stop: voxtype, but it says so when no microphone is plugged in.
   dictate = pkgs.writeShellApplication {
     name = "dictate";
@@ -76,6 +82,10 @@ lib.mkMerge [
         whisper = {
           model = "${model}";
           language = "en";
+        };
+        vad = {
+          enabled = true;
+          model = "${vadModel}";
         };
         # Shortcuts are off while it types on Hyprland, in case Super is still held down.
         output.pre_output_command = ''[ -z "$HYPRLAND_INSTANCE_SIGNATURE" ] || hyprctl eval 'hl.dispatch(hl.dsp.submap("dictation"))' '';
