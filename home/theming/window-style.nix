@@ -5,7 +5,7 @@ let
   guide = pkgs.runCommand "window-style-guide" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     mkdir "$out"
     cp ${./styles.html} "$out/index.html"
-    for slug in rose-pine anduril-bluechip ethereal starship; do
+    for slug in rose-pine gruvbox nord catppuccin-latte; do
       image=$(find "${inputs.wallpapers}/themes/$slug" -type f -iname '*.png' -o -iname '*.jpg' | sort | head -1)
       magick "$image" -thumbnail 1280x720^ -gravity center -extent 1280x720 -quality 90 "$out/$slug.jpg"
     done

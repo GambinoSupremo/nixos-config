@@ -84,8 +84,17 @@ in
           ])
         ) themes
       );
+      visible = builtins.filter (t: !(t.hidden or false)) themes;
+      # `theme toggle` needs both modes; `theme evening` picks these two.
+      shown = map (t: t.mode) visible ++ map (t: t.name) visible;
     in
     assert !dupNames;
+    assert lib.all (x: builtins.elem x shown) [
+      "dark"
+      "light"
+      "Gruvbox"
+      "Everforest"
+    ];
     assert missingPalettes == [ ];
     assert badModes == [ ];
     pkgs.runCommand "check-themes-valid" { } "touch $out";

@@ -48,8 +48,8 @@ function choice(id,name,action){
 }
 for(const scene of all('.scene'))scene.innerHTML='<div class="bar"><span>◆  1  2  3</span> Wed  10:24 <span>◌  ▰  ◖</span></div><div class="win"><strong>~/Projects</strong><br>❯ ls<br> desktop &nbsp; art<br> python &nbsp;&nbsp; lab<br>❯ ▎</div><div class="win float"><strong>Style</strong><br>Theme &nbsp; ›<br>Wallpaper &nbsp; ›</div>'
 for(const [name,slug,bg,fg,ac] of [
- ['Rosé Pine','rose-pine','191724','e0def4','ebbcba'],['Anduril Bluechip','anduril-bluechip','0a0b0c','d6d4cd','3d7bff'],
- ['Ethereal','ethereal','060b1e','ffcead','7d82d9'],['Starship','starship','1c1c1e','f5f5f7','ff9f0a']]){
+ ['Rosé Pine','rose-pine','191724','e0def4','ebbcba'],['Gruvbox','gruvbox','282828','fbf1c7','b8bb26'],
+ ['Nord','nord','2e3440','eceff4','88c0d0'],['Catppuccin Latte','catppuccin-latte','eff1f5','4c4f69','1e66f5']]){
  choice('#themes',name,()=>{
   for(const scene of all('.scene')){
    scene.style.cssText='--pic:url('+slug+'.jpg);--bg:#'+bg+';--fg:#'+fg+';--ac:#'+ac

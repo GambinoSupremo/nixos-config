@@ -1,4 +1,4 @@
-# Boot menu wallpapers: every theme wallpaper, cropped to ultrawide and dimmed
+# Boot menu wallpapers: those of the themes in the menu, cropped to ultrawide and dimmed
 # so the menu text is readable. Limine picks one at random each boot.
 {
   lib,
@@ -9,6 +9,9 @@
 
 let
   src = "${inputs.wallpapers}/themes";
+  themes = map (t: lib.removePrefix "themes/" t.dir) (
+    lib.filter (t: !(t.hidden or false)) (import ../../../home/theming/theme-list.nix)
+  );
   isImage =
     n:
     lib.any (e: lib.hasSuffix e (lib.toLower n)) [
@@ -19,7 +22,7 @@ let
   files = lib.concatMap (
     theme:
     map (f: "${theme}/${f}") (lib.filter isImage (lib.attrNames (builtins.readDir "${src}/${theme}")))
-  ) (lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir src)));
+  ) themes;
   # Keep the source extension in the name: some themes have foo.jpg and foo.png.
   outName = f: "${builtins.replaceStrings [ "/" ] [ "-" ] f}.jpg";
   dir = runCommand "limine-wallpapers" { nativeBuildInputs = [ imagemagick ]; } ''

@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # `theme install <github link>`: extract a palette + wallpapers, then switch to it.
-# Input from runtimeEnv: THEME_PALETTE_PY.
+# Inputs from runtimeEnv: THEME_PALETTE_PY, RESERVED_NAMES.
 
 say() { notify-send -a Theme "$@"; }
 
@@ -36,7 +36,7 @@ if awk -F'|' -v n="$name" -v d="theme-added/$slug" -v p="$pal" \
   say "$name is too close to another theme" "Pick another name."
   exit 1
 fi
-if theme list | cut -f1 | grep -qxF "$name" && ! cut -d'|' -f1 "$added" 2>/dev/null | grep -qxF -- "$name"; then
+if grep -qixF -- "$name" <<<"$RESERVED_NAMES"; then
   say "$name already exists" "Pick another name."
   exit 1
 fi
@@ -64,7 +64,7 @@ mkdir -p "$walls"
 
 tdir="${XDG_CACHE_HOME:-$HOME/.cache}/theme-thumbs"
 mkdir -p "$tdir"
-img=$(find "$walls" -type f | sort | head -1)
+img=$(find "$walls" -type f | sort | sed -n 1p)
 [ -n "$img" ] && magick "$img" -resize 128x128^ -gravity center -extent 128x128 \
   \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 26,26' \) \
   -compose DstIn -composite "$tdir/$slug.png"

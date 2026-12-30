@@ -11,9 +11,8 @@
 let
   noctalia = config.programs.noctalia.package;
   themeList = import ./theme-list.nix;
-  themeSlugs = map (t: lib.removePrefix "themes/" t.dir) (
-    builtins.filter (t: t.dir != "themes") themeList
-  );
+  visible = builtins.filter (t: !(t.hidden or false)) themeList;
+  themeSlugs = map (t: lib.removePrefix "themes/" t.dir) visible;
   paletteFiles = builtins.attrNames (builtins.readDir ./palettes);
   missingPalettes = map (t: t.palette) (
     builtins.filter (
@@ -47,12 +46,13 @@ let
   # First wallpaper of each theme folder, cropped to a rounded square.
   thumbs = pkgs.runCommand "theme-thumbs" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     mkdir -p $out
-    for dir in ${inputs.wallpapers}/themes/*/; do
+    for slug in ${lib.escapeShellArgs themeSlugs}; do
+      dir=${inputs.wallpapers}/themes/$slug
       img=$(find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -1)
       [ -n "$img" ] || continue
       magick "$img" -resize 128x128^ -gravity center -extent 128x128 \
         \( -size 128x128 xc:none -fill white -draw 'roundrectangle 0,0 127,127 26,26' \) \
-        -compose DstIn -composite "$out/$(basename "$dir").png"
+        -compose DstIn -composite "$out/$slug.png"
     done
   '';
 
@@ -75,7 +75,7 @@ let
     runtimeEnv = {
       THEMES_LIST = lib.concatMapStringsSep "\n" (
         t: "${t.name}|${t.mode}|${t.source}|${t.palette}|${t.dir}|${t.style}|${t.font}"
-      ) (builtins.filter (t: !(t.hidden or false)) themeList);
+      ) visible;
       THEME_THUMBS = "${thumbs}";
       THEME_HOOKS_FILE = "${themeHooksFile}";
     };
@@ -92,7 +92,14 @@ let
       pkgs.wl-clipboard
       pkgs.alerts
     ];
-    runtimeEnv.THEME_PALETTE_PY = "${./theme-palette.py}";
+    runtimeEnv = {
+      THEME_PALETTE_PY = "${./theme-palette.py}";
+      # Hidden themes too, and words `theme` reads as commands.
+      RESERVED_NAMES = lib.concatStringsSep "\n" (
+        map (t: t.name) themeList
+        ++ lib.splitString " " "list rows current install check fav daily evening remember next prev toggle reset"
+      );
+    };
     text = builtins.readFile ./scripts/theme-install.sh;
   };
 

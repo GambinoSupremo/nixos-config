@@ -37,7 +37,7 @@ the thing already exists and everywhere it is used.
 | Add a switch | Define it in `nixos/base/options.nix`, turn it on in `nixos/hosts/desktop/configuration.nix`, wrap the module in `lib.mkIf` |
 | Change a key | `home/desktop/umbriel/config.toml` and `~/Projects/dotfiles/hypr/bind.lua`. A new action also needs a name in `home/desktop/umbriel/shortcut-list.nix` |
 | Replace a monitor | `nixos/hosts/desktop/displays.nix` (names from `umbriel outputs`), then size and position in `umbriel/config.toml`, `home/desktop/dotfiles.nix` and `hypr/monitor.lua`. The `ultrawide` command in `gaming.nix` and `limine-wallpaper.nix` hold sizes too |
-| Change what a theme sets | `home/theming/theme-list.nix`: palette, wallpapers, window style and font. Picking a font or style yourself is remembered for the current theme; `theme reset` undoes that |
+| Change what a theme sets | `home/theming/theme-list.nix`: palette, wallpapers, window style and font. `hidden = true` takes a theme out of the menu, boot menu and thumbnails. Picking a font or style yourself is remembered for the current theme; `theme reset` undoes that |
 | Star a theme | `theme fav`, or the Style menu. With two or more, the next-theme key steps through those and `theme-daily` picks one each morning |
 | Change the office lights | `home/theming/office-lights.nix` for theme colors, `scripts/office-lights.py` for the times. `office-lights toggle` pauses them, `office-lights resume` takes back lights changed by hand. `theme evening` picks the sunset theme |
 | Change the coding font | Run `font`. The one in `noctalia/config.toml` only applies to a new install |

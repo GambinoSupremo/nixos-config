@@ -10,10 +10,16 @@ state="$sdir/theme-current"
 [ -s "$sdir/theme-added" ] && themes+=$'\n'$(cat "$sdir/theme-added")
 added_thumbs="${XDG_CACHE_HOME:-$HOME/.cache}/theme-thumbs"
 
-current() { cat "$state" 2>/dev/null || echo Wallpaper; }
 row_of() { awk -F'|' -v n="$1" '$1 == n && !seen { print; seen = 1 }' <<<"$themes"; }
 field() { row_of "$1" | cut -d'|' -f"$2"; }
 names() { awk -F'|' -v m="$1" '$2 == m { print $1 }' <<<"$themes"; }
+# A saved theme that has since been hidden counts as Everforest, the first-run theme.
+current() {
+  local name
+  name=$(cat "$state" 2>/dev/null || true)
+  [ -n "$(row_of "$name")" ] || name=Everforest
+  echo "$name"
+}
 mode_of() {
   local m
   m=$(field "$1" 2)
@@ -142,14 +148,14 @@ apply() {
   dir="$HOME/Pictures/$dir"
   noctalia msg theme-mode-set "$mode" >/dev/null
   noctalia msg color-scheme-set "$source" "$palette" >/dev/null
+  echo "$name" >"$state"
+  echo "$name" >"$sdir/theme-last-$mode"
   if find -L "$dir" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print -quit 2>/dev/null | grep -q .; then
-    noctalia msg config-set wallpaper.directory "'$dir'" >/dev/null
-    noctalia msg wallpaper-random >/dev/null
+    { noctalia msg config-set wallpaper.directory "'$dir'" && noctalia msg wallpaper-random; } >/dev/null ||
+      notify-send -a Theme "$name" "Couldn't change the wallpaper."
   else
     notify-send -a Theme "$name" "No wallpapers in $dir yet; kept the current ones."
   fi
-  echo "$name" >"$state"
-  echo "$name" >"$sdir/theme-last-$mode"
   apply_look "$name"
   [ -n "${THEME_NOTIFY:-}" ] && notify-send -a Theme -t 2000 "Theme" "$name"
   export THEME_NAME="$name" THEME_MODE="$mode" THEME_SOURCE="$source" THEME_PALETTE="$palette" THEME_DIR="$dir"
@@ -157,7 +163,7 @@ apply() {
   source "$THEME_HOOKS_FILE"
 }
 
-# Next or previous favorite; with fewer than two, every theme in the current mode (bar scroll, Super+Ctrl+T).
+# Next or previous favorite; with fewer than two, every theme in the current mode (bar scroll, Super+Alt+Shift+T).
 step() {
   local list cur i k n
   cur=$(current)
@@ -174,7 +180,8 @@ step() {
 toggle() {
   local m t
   m=$(other "$(mode_of "$(current)")")
-  t=$(cat "$sdir/theme-last-$m" 2>/dev/null || names "$m" | head -1)
+  t=$(cat "$sdir/theme-last-$m" 2>/dev/null || true)
+  [ "$(field "$t" 2)" = "$m" ] || t=$(names "$m" | head -1)
   THEME_NOTIFY=1 apply "$t"
 }
 
@@ -253,9 +260,12 @@ case "${1:-}" in
   "") exec sysmenu style.theme ;;
 esac
 
-# One switch at a time, so fast scrolling doesn't pile up.
+# One switch at a time. Fast scrolling is dropped, anything else waits its turn.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/theme.lock"
-flock -n 9 || exit 0
+case "${1:-}" in
+  next | prev | toggle) flock -n 9 || exit 0 ;;
+  *) flock -w 30 9 ;;
+esac
 
 case "${1:-}" in
   next) step 1 ;;

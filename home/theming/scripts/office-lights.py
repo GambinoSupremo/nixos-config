@@ -279,7 +279,8 @@ def run():
         minute = now.hour * 60 + now.minute
         sunset_minute = int(sunset[:2]) * 60 + int(sunset[3:])
         evening = minute >= sunset_minute or now.hour < 5
-        if evening and clock >= theme_check and read(STATE / "theme-evening-last") != day_key(now):
+        due = evening and not (STATE / "theme-daily-off").exists()
+        if due and clock >= theme_check and read(STATE / "theme-evening-last") != day_key(now):
             theme_check = clock + 60
             if not fullscreen():
                 subprocess.run(["@systemctl@", "--user", "start", "theme-evening.service"], check=False)
