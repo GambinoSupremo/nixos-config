@@ -1,6 +1,11 @@
 # Folder icons follow the theme's accent color. Noctalia recolors a writable
 # copy of the Papirus icons in ~/.local/share/icons.
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   icons = "${pkgs.papirus-icon-theme}/share/icons";
@@ -57,15 +62,39 @@ let
       echo "$color" >"$state.color"
     '';
   };
+
+  # Light or dark icons for GTK and Qt apps. With no mode given, ask the desktop.
+  papirus-mode = pkgs.writeShellApplication {
+    name = "papirus-mode";
+    runtimeInputs = [ pkgs.dconf ];
+    text = ''
+      interface=/org/gnome/desktop/interface
+      mode=''${1:-$(dconf read "$interface/color-scheme" 2>/dev/null || true)}
+      icon=Papirus-Dark gtk=adw-gtk3-dark
+      [[ $mode != *light* ]] || icon=Papirus-Light gtk=adw-gtk3
+      dconf write "$interface/icon-theme" "'$icon'" || true
+      dconf write "$interface/gtk-theme" "'$gtk'" || true
+
+      qt="${config.xdg.configHome}/qt6ct"
+      mkdir -p "$qt"
+      cat >"$qt/qt6ct.conf.new" <<EOF
+      [Appearance]
+      style=Fusion
+      custom_palette=true
+      color_scheme_path=$qt/colors/noctalia.conf
+      icon_theme=$icon
+      EOF
+      mv "$qt/qt6ct.conf.new" "$qt/qt6ct.conf"
+    '';
+  };
 in
 {
   home.packages = [ papirus-accent ];
 
-  # Flip icon variant with light/dark themes.
-  gav.hooks.onThemeChange.papirusMode = ''
-    icon=Papirus-Dark
-    [ "''${THEME_MODE:-dark}" = light ] && icon=Papirus-Light
-    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme "'$icon'" || true
+  # Follow light and dark themes. Home Manager resets to dark on each apply, so run after it too.
+  gav.hooks.onThemeChange.papirusMode = ''${lib.getExe papirus-mode} "''${THEME_MODE:-dark}"'';
+  home.activation.papirusMode = lib.hm.dag.entryAfter [ "linkGeneration" "dconfSettings" ] ''
+    run ${lib.getExe papirus-mode}
   '';
 
   xdg.configFile."noctalia/templates/papirus-accent".text = ''

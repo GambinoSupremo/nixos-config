@@ -198,9 +198,9 @@ telemetry_enabled = false
 [theme]
 builtin = "Gruvbox"
 community_palette = "Everforest"
-custom_palette = "Miasma"
+custom_palette = "Everforest"
 mode = "dark"
-source = "community"
+source = "custom"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]

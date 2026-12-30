@@ -2,9 +2,10 @@
    Sources are vars Noctalia's CSS never overrides (avoids var() cycles); fallbacks = pywalfox off. */
 :root {
   --nl-bg:      var(--lwt-accent-color, #000000);                      /* Background */
-  --nl-bg-lt:   var(--sidebar-background-color, #121212);              /* BackgroundLight */
-  --nl-bg-ex:   var(--toolbarbutton-background-color-active, #262626); /* BackgroundExtra */
   --nl-text:    var(--toolbar-field-text-color, #e2e2e2);              /* Text */
+  /* Mixed here: Pywalfox's own lighter shades are too light to read text on. */
+  --nl-bg-lt:   color-mix(in srgb, var(--nl-text) 8%, var(--nl-bg));   /* BackgroundLight */
+  --nl-bg-ex:   color-mix(in srgb, var(--nl-text) 15%, var(--nl-bg));  /* BackgroundExtra */
   --nl-accent:  var(--tab-icon-fill-loading, #a5c8ff);                 /* AccentPrimary (Firefox renamed it from --tab-loading-fill) */
   --nl-accent2: var(--toolbarbutton-icon-fill-attention, #b7c7e4);     /* AccentSecondary */
 }

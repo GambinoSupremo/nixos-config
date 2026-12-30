@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Page colors",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Recolors YouTube with the browser theme Pywalfox sets.",
   "browser_specific_settings": { "gecko": { "id": "page-colors@gavos" } },
   "permissions": ["theme", "storage"],

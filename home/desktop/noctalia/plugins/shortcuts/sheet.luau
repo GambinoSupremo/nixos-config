@@ -21,7 +21,7 @@ local function shortcut(row, color)
       radius = 5, paddingH = 6, paddingV = 2,
       fill = last and (color .. "/0.18") or "surface_container_high",
     }, {
-      ui.label({ text = key, fontSize = 12, fontWeight = "medium", color = last and color or "on_surface" }),
+      ui.label({ text = key, fontSize = 12, fontWeight = "medium", color = "on_surface" }),
     }))
   end
   return ui.row({ align = "center", gap = 4, paddingV = 2 }, children)
@@ -31,7 +31,7 @@ local function section(name, items, color)
   local nodes = {
     ui.row({ gap = 8, align = "center", paddingV = 4 }, {
       ui.glyph({ name = icons[name], color = color, size = 18 }),
-      ui.label({ text = name, color = color, fontSize = 15, fontWeight = "bold", flexGrow = 1 }),
+      ui.label({ text = name, color = "on_surface", fontSize = 15, fontWeight = "bold", flexGrow = 1 }),
       ui.label({ text = tostring(#items), color = "on_surface_variant", fontSize = 12 }),
     }),
   }

@@ -25,7 +25,7 @@
   {
     name = "Everforest";
     mode = "dark";
-    source = "community";
+    source = "custom";
     palette = "Everforest";
     dir = "themes/everforest";
     style = "soft";

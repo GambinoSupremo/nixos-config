@@ -9,7 +9,7 @@ function apply(c) {
     style.textContent = "";
     return;
   }
-  const muted = mix(c.text, c.bg, 65);
+  const muted = mix(c.text, c.bg, 85);
   const layer = (pct) => mix(c.text, "transparent", pct);
   style.textContent = `
     html, html[dark], html:not([dark]) {

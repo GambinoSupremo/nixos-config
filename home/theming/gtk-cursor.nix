@@ -35,12 +35,6 @@
   };
 
   # --- Qt apps ---
-  # Qt apps take their colors from Noctalia through qt6ct.
-  xdg.configFile."qt6ct/qt6ct.conf".text = ''
-    [Appearance]
-    style=Fusion
-    custom_palette=true
-    color_scheme_path=${config.xdg.configHome}/qt6ct/colors/noctalia.conf
-    icon_theme=Papirus-Dark
-  '';
+  # Qt apps take their colors from Noctalia through qt6ct. papirus.nix writes
+  # ~/.config/qt6ct/qt6ct.conf, since its icons change with light and dark.
 }

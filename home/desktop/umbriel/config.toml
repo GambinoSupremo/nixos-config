@@ -12,7 +12,6 @@ show_cheatsheet = false
 focus_on_activate = false
 autostart = [
   "@BOOTSTRAP@",
-  "gsettings set org.gnome.desktop.interface color-scheme prefer-dark",
   "@COMMS_AUTOSTART@",
   "sleep 5 && obsidian",
   "sleep 8 && tutanota-desktop -a",
