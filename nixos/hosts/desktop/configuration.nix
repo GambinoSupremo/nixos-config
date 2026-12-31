@@ -1,6 +1,8 @@
 # My desktop PC (gavos): feature switches, Bluetooth, disks, kernel, boot menu and suspend.
 {
   config,
+  eacPackages,
+  lib,
   pkgs,
   inputs,
   ...
@@ -16,6 +18,7 @@
     ../../features/sunshine.nix
     ../../features/tuning.nix
     ../../features/espanso.nix
+    "${inputs.eac-flake}/modules"
   ];
 
   # --- Control panel ---
@@ -91,6 +94,24 @@
   # Newest plain kernel. Not zen: 7.3.4 crashed at boot.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # Fortnite uses a separate signed kernel. Keep the usual tuning on normal boots.
+  boot.eac = {
+    enable = true;
+    kernel = "znver4";
+    config = {
+      services.scx-loader.enable = lib.mkForce false;
+      services.lact.enable = lib.mkForce false;
+    };
+  };
+
+  # Keep the downloads through weekly cleanup. Epic replaces its file in place.
+  system.extraDependencies = with eacPackages; [
+    easyanticheat-eos.src
+    linux-cachyos-eac-znver4-bin.src
+    cachyos-eac-signing-key.src
+  ];
+  environment.systemPackages = [ pkgs.sbctl ];
+
   # --- Suspend ---
   # The mouse receivers and Steam puck woke the PC seconds after suspend.
   # Only the power button wakes it now.
@@ -106,16 +127,13 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.limine = {
     enable = true;
-    # The boot partition is 1 GiB and each entry takes about 90 MB.
-    maxGenerations = 10;
+    # Leave room for the EAC kernel and initrd on the 1 GiB boot partition.
+    maxGenerations = 4;
     enableEditor = false;
-    # Memtest86+ entry, for checking RAM after BIOS changes.
-    additionalFiles."efi/memtest86/memtest86.efi" = "${pkgs.memtest86plus}/mt86plus.efi";
-    extraEntries = ''
-      /Memtest86+
-        protocol: efi
-        path: boot():///efi/memtest86/memtest86.efi
-    '';
+    secureBoot = {
+      enable = true;
+      autoEnrollKeys.extraArgs = [ "--microsoft" ];
+    };
     style = {
       wallpapers = pkgs.callPackage ./limine-wallpaper.nix { inherit inputs; };
       wallpaperStyle = "stretched";

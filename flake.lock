@@ -16,6 +16,19 @@
         "type": "github"
       }
     },
+    "eac-flake": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798550724,
+        "narHash": "sha256-MAJwoluqrAWZo1CacQmmg9t0V3qy4W9SrEdq9527q3U=",
+        "type": "tarball",
+        "url": "https://github.com/albertbogusz/eac-flake/archive/8fa602fcc0a808f4a5b0e9907bf950aa8d2e28bf1914af00eaee5fe96d3c49b1.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/albertbogusz/eac-flake/archive/8fa602fcc0a808f4a5b0e9907bf950aa8d2e28bf1914af00eaee5fe96d3c49b1.tar.gz"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -137,6 +150,7 @@
     "root": {
       "inputs": {
         "dotfiles": "dotfiles",
+        "eac-flake": "eac-flake",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "luciole": "luciole",

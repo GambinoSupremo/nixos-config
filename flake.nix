@@ -8,6 +8,12 @@
     # The main package collection, rolling release.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Separate boot entry for games that need Easy Anti-Cheat.
+    eac-flake = {
+      url = "https://github.com/albertbogusz/eac-flake/archive/8fa602fcc0a808f4a5b0e9907bf950aa8d2e28bf1914af00eaee5fe96d3c49b1.tar.gz";
+      flake = false;
+    };
+
     # Manages my home folder settings (home/).
     home-manager = {
       url = "github:nix-community/home-manager";

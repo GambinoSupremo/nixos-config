@@ -108,6 +108,7 @@ lib.mkIf config.gav.features.gaming.enable {
       fi
       exec "$@"
     '')
+    epic-games-launcher
     lutris
     wowup-cf # WoW addon manager
     mangohud
