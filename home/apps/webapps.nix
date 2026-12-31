@@ -150,14 +150,6 @@ in
       { sites = added; }
       {
         name = "Web apps";
-        sites."01M5K770R4RKNSG5FN1DWH0N2M" = {
-          name = "Todoist";
-          url = "https://app.todoist.com";
-          desktopEntry = {
-            icon = "todoist";
-            categories = [ "Office" ];
-          };
-        };
         sites."01M5K7BCQEJQ4BGRNA0T8WVXPA" = {
           name = "YouTube";
           url = "https://www.youtube.com";
