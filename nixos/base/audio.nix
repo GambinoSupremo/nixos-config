@@ -39,6 +39,18 @@ _:
       "stream.properties"."resample.quality" = 10;
     };
 
+    # --- App volume list ---
+    # Noctalia skips grouped streams. Playback only, so the mic icon still shows.
+    extraConfig.client."99-hide-helpers"."stream.rules" = [
+      {
+        matches = [
+          { "node.name" = "alsa_playback..voxtype-wrapped"; }
+          { "node.name" = "alsa_playback.chrome-headless-shell"; }
+        ];
+        actions.update-props."node.link-group" = "background-helpers";
+      }
+    ];
+
     # --- Devices ---
     # Hide the monitor's audio and the onboard line-in; name the rest.
     wireplumber.extraConfig."99-audio-devices"."monitor.alsa.rules" = [
