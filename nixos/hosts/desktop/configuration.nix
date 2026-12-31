@@ -104,6 +104,25 @@
     };
   };
 
+  # Let the Fortnite launcher run eac-reboot via pkexec without a polkit agent.
+  security.polkit.extraConfig =
+    let
+      eacReboot = lib.findFirst (
+        p: (p.name or "") == "eac-reboot"
+      ) (throw "eac-reboot not found") config.environment.systemPackages;
+    in
+    ''
+      polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.policykit.exec" &&
+            action.lookup("program") == "${lib.getExe eacReboot}" &&
+            action.lookup("user") == "root" &&
+            subject.local && subject.active &&
+            subject.isInGroup("wheel")) {
+          return polkit.Result.YES;
+        }
+      });
+    '';
+
   # Keep the downloads through weekly cleanup. Epic replaces its file in place.
   system.extraDependencies = with eacPackages; [
     easyanticheat-eos.src
