@@ -51,6 +51,45 @@ _:
       }
     ];
 
+    # One slider for Zen: its tabs share a virtual output that Noctalia shows as one row.
+    extraConfig.pipewire."99-zen-mix"."context.modules" = [
+      {
+        name = "libpipewire-module-loopback";
+        args = {
+          "node.description" = "Zen Browser";
+          "audio.position" = [
+            "FL"
+            "FR"
+          ];
+          "capture.props" = {
+            "node.name" = "zen_mix";
+            "media.class" = "Audio/Sink";
+            "node.virtual" = true;
+            "priority.session" = 1; # never the default output
+          };
+          "playback.props" = {
+            "node.name" = "zen_mix_out";
+            "node.passive" = true;
+          };
+        };
+      }
+    ];
+    # Playback only. Tab levels stay at 100% because the shared slider replaces them.
+    extraConfig.pipewire-pulse."99-zen-mix"."stream.rules" = [
+      {
+        matches = [
+          {
+            "application.name" = "Zen";
+            "media.class" = "Stream/Output/Audio";
+          }
+        ];
+        actions.update-props = {
+          "target.object" = "zen_mix";
+          "state.restore-props" = false;
+        };
+      }
+    ];
+
     # --- Devices ---
     # Hide the monitor's audio and the onboard line-in; name the rest.
     wireplumber.extraConfig."99-audio-devices"."monitor.alsa.rules" = [

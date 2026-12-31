@@ -317,6 +317,10 @@ show_label = false
 [widget.privacy]
 hide_inactive = true
 
+# One row for all Zen tabs; the output is made in nixos/base/audio.nix.
+[audio]
+application_volume_sinks = ["zen_mix"]
+
 [widget.volume]
 show_label = false
 
