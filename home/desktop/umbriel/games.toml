@@ -81,3 +81,17 @@ match.app_id = "^steam_app_default$"
 match.title = '^Battle\.net Login$'
 default_floating_size_px = { width = 600, height = 700 }
 default_position = { anchor = "center", x = 0, y = 0 }
+
+# Epic Games Launcher renders toast alerts in a tall transparent window sized for a stack of cards.
+[[window_rule]]
+match.app_id = "^EpicGamesLauncher$"
+match.title = "^Notifications$"
+default_floating = true
+default_pinned = true
+default_focused = false
+default_position = { anchor = "bottom_right", x = 16, y = 16 }
+border_width = 0
+outer_border_width = 0
+shadow = false
+blur = false
+opacity = 1.0
