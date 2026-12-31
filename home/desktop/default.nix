@@ -6,6 +6,7 @@
     ./shortcuts.nix # shortcut list and the Super+Shift+/ sheet
     ./capture-tools.nix # OCR, webcam bubble, recording fixes
     ./window-tools.nix # screen zoom, window look toggles (Hyprland)
+    ./downloads.nix # old downloads go to the Trash after 14 days
     ./remind.nix # Super+Shift+R / `r`: Lunatask quick add
     ./quick-thought.nix
     ./voice-note.nix # Super+Alt+D: record a voice note
